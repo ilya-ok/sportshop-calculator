@@ -630,9 +630,6 @@
     text-align: right;
     white-space: nowrap;
 }
-.ssc-res-glue-base-val, .ssc-res-glue-markup-val, .ssc-res-tape-base-val, .ssc-res-tape-markup-val {
-    width: 170px;
-}
 .ssc-results--table .ssc-result-row.ssc-res-glue-base, .ssc-results--table .ssc-result-row.ssc-res-tape-base {
     /* border: none; */
 }
