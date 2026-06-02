@@ -293,7 +293,7 @@ class SSC_Frontend {
 						</div>
 						<div class="ssc-roll-row ssc-length-field" style="display:none">
 							<span class="ssc-roll-row__label" id="ssc-length-label-<?php echo $calc_id; ?>" style="display:none"><?php esc_html_e( 'Длина рулона:', 'ssc' ); ?></span>
-							<span class="ssc-length-val" id="ssc-length-<?php echo $calc_id; ?>">—</span>
+							<div class="ssc-width-list" id="ssc-length-<?php echo $calc_id; ?>"><span class="ssc-length-val">—</span></div>
 							<input type="hidden" id="ssc-length-input-<?php echo $calc_id; ?>" value="<?php echo esc_attr( $length_value ); ?>">
 						</div>
 					</div>
@@ -552,14 +552,18 @@ class SSC_Frontend {
 						<span class="ssc-roll-row__label" id="ssc-roll-label-<?php echo $calc_id; ?>" style="<?php echo $product && $width_values ? '' : 'display:none'; ?>"><?php esc_html_e( 'Ширина рулона:', 'ssc' ); ?></span>
 						<div class="ssc-width-list<?php echo $product && $width_values ? ' ssc-width-list--has-data' : ''; ?>" id="ssc-width-<?php echo $calc_id; ?>">
 							<?php if ( $product && $width_values ) : ?>
-								<?php foreach ( $width_values as $i => $w ) : ?>
-									<label class="ssc-radio-btn <?php echo 0 === $i ? 'ssc-radio-btn--active' : ''; ?>">
-										<input type="radio" name="ssc_width_<?php echo $calc_id; ?>"
-											value="<?php echo esc_attr( ssc_attr_float( $w ) ); ?>"
-											<?php checked( $i, 0 ); ?>>
-										<?php echo esc_html( ssc_attr_display( $w ) ); ?> м
-									</label>
-								<?php endforeach; ?>
+								<?php if ( count( $width_values ) === 1 ) : ?>
+									<span class="ssc-width-val"><?php echo esc_html( ssc_attr_display( $width_values[0] ) ); ?> м</span>
+								<?php else : ?>
+									<?php foreach ( $width_values as $i => $w ) : ?>
+										<label class="ssc-radio-btn <?php echo 0 === $i ? 'ssc-radio-btn--active' : ''; ?>">
+											<input type="radio" name="ssc_width_<?php echo $calc_id; ?>"
+												value="<?php echo esc_attr( ssc_attr_float( $w ) ); ?>"
+												<?php checked( $i, 0 ); ?>>
+											<?php echo esc_html( ssc_attr_display( $w ) ); ?> м
+										</label>
+									<?php endforeach; ?>
+								<?php endif; ?>
 							<?php else : ?>
 								<span class="ssc-placeholder"><?php esc_html_e( 'Сначала выберите покрытие', 'ssc' ); ?></span>
 							<?php endif; ?>

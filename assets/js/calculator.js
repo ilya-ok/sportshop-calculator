@@ -508,11 +508,15 @@
             var $widthList = this.$wrap.find('#ssc-width-' + this.calcId);
             if ($widthList.length && product.widths && product.widths.length) {
                 var html = '';
-                product.widths.forEach(function (w, i) {
-                    html += '<label class="ssc-radio-btn' + (i === 0 ? ' ssc-radio-btn--active' : '') + '">' +
-                        '<input type="radio" name="ssc_width_' + self.calcId + '" value="' + w + '"' + (i === 0 ? ' checked' : '') + '>' +
-                        w + ' м</label>';
-                });
+                if (product.widths.length === 1) {
+                    html = '<span class="ssc-width-val">' + product.widths[0] + ' м</span>';
+                } else {
+                    product.widths.forEach(function (w, i) {
+                        html += '<label class="ssc-radio-btn' + (i === 0 ? ' ssc-radio-btn--active' : '') + '">' +
+                            '<input type="radio" name="ssc_width_' + self.calcId + '" value="' + w + '"' + (i === 0 ? ' checked' : '') + '>' +
+                            w + ' м</label>';
+                    });
+                }
                 $widthList.html(html).addClass('ssc-width-list--has-data');
                 this.rollWidth = product.widths[0] || 0;
                 // Показать label
@@ -535,10 +539,8 @@
                     });
                     this.$wrap.find('#ssc-length-' + this.calcId).html(lhtml);
                 } else {
-                    var $lenEl = this.$wrap.find('#ssc-length-' + this.calcId);
-                    if ($lenEl.is('span')) {
-                        $lenEl.text(this.rollLength + ' м');
-                    }
+                    this.$wrap.find('#ssc-length-' + this.calcId)
+                        .html('<span class="ssc-length-val">' + (this.rollLength || '—') + ' м</span>');
                 }
                 this.$wrap.find('#ssc-length-input-' + this.calcId).val(this.rollLength);
             }
@@ -623,7 +625,7 @@
             /* --- Количество рулонов (шахматный раскрой, включая материал разметки) ---
                Общий объём материала = площадь поля + площадь материала разметки */
             var totalMaterialArea = area + markupArea;
-            var rollCount = Math.ceil(totalMaterialArea / (rW * rL));
+            var grassRolls; // будет вычислен после алгоритма остатков
 
             /* --- Горизонтальные стыки (между полосами по ширине) ---
                stripsCount = ceil(W / rW)
@@ -658,17 +660,22 @@
                 if (avail >= L) {
                     leftoverArea   = parseFloat(((avail - L) * wRem + fracW * rollLeftoverFull).toFixed(2));
                     verifyLeftover = parseFloat((fRolls * rW * rL - area).toFixed(2));
+                    grassRolls = fRolls;
                 } else {
                     var stillNeed  = L - avail;
                     var mPerRoll   = cutsPerW * rL;
                     var nRolls     = Math.ceil(stillNeed / mPerRoll);
                     leftoverArea   = parseFloat(((nRolls * mPerRoll - stillNeed) * wRem + fracW * (rollLeftoverFull + nRolls * rL)).toFixed(2));
                     verifyLeftover = parseFloat(((fRolls + nRolls) * rW * rL - area).toFixed(2));
+                    grassRolls = fRolls + nRolls;
                 }
             } else {
                 leftoverArea   = parseFloat((rollLeftover * rW).toFixed(2));
                 verifyLeftover = parseFloat((Math.ceil(stripsCount * L / rL) * rW * rL - area).toFixed(2));
+                grassRolls = Math.ceil(stripsCount * L / rL);
             }
+            var markupRolls = markupArea > 0 ? Math.ceil(markupArea / (rW * rL)) : 0;
+            var rollCount = grassRolls + markupRolls;
             var vSeamLen = totalStyk * rW;
 
             var totalSeamLen = hSeamLen + vSeamLen;
@@ -701,12 +708,13 @@
             var gluePrice  = this.config.gluePrice || 4000;
             var tapePrice  = this.config.tapePrice || 65;
 
-            // Площадь поля (без разметки)
-            var grassBaseCost = area * price;
+            // Площадь купленных рулонов (без разметки)
+            var grassRollArea  = grassRolls * rW * rL;
+            var grassBaseCost  = grassRollArea * price;
             // Материал разметки — тот же продукт
             var markupAreaCost = markupArea * price;
-            var totalGrassArea = area + markupArea;
-            var grassCost      = totalGrassArea * price;
+            var totalGrassArea = grassRollArea + markupArea;
+            var grassCost      = grassBaseCost + markupAreaCost;
 
             // Клей: общая стоимость = кол-во банок * цена
             var glueCost = glueCount * gluePrice;
@@ -799,8 +807,8 @@
             var totalStyk    = 0;
             var totalSeamLen = 0;
 
+            var grassRolls = 0;
             if (this.config.simpleRollsEnabled) {
-                rollCount   = Math.ceil(area / (rW * rL));
                 stripsCount = Math.ceil(W / rW);
                 hSeamsCount = stripsCount - 1;
                 var hSeamLen = hSeamsCount * L;
@@ -828,24 +836,30 @@
                     if (avail >= L) {
                         leftoverArea   = parseFloat(((avail - L) * wRem + fracW * rollLeftoverFull).toFixed(2));
                         verifyLeftover = parseFloat((fRolls * rW * rL - area).toFixed(2));
+                        grassRolls = fRolls;
                     } else {
                         var stillNeed  = L - avail;
                         var mPerRoll   = cutsPerW * rL;
                         var nRolls     = Math.ceil(stillNeed / mPerRoll);
                         leftoverArea   = parseFloat(((nRolls * mPerRoll - stillNeed) * wRem + fracW * (rollLeftoverFull + nRolls * rL)).toFixed(2));
                         verifyLeftover = parseFloat(((fRolls + nRolls) * rW * rL - area).toFixed(2));
+                        grassRolls = fRolls + nRolls;
                     }
                 } else {
                     leftoverArea   = parseFloat((rollLeftover * rW).toFixed(2));
                     verifyLeftover = parseFloat((Math.ceil(stripsCount * L / rL) * rW * rL - area).toFixed(2));
+                    grassRolls = Math.ceil(stripsCount * L / rL);
                 }
                 var vSeamLen = totalStyk * rW;
                 totalSeamLen = hSeamLen + vSeamLen;
+                rollCount = grassRolls;
             }
 
             /* --- Стоимость покрытия --- */
-            var price         = this.product ? (this.product.price || 0) : 0;
-            var grassBaseCost = area * price;
+            var price = this.product ? (this.product.price || 0) : 0;
+            var grassBaseCost = this.config.simpleRollsEnabled
+                ? grassRolls * rW * rL * price
+                : area * price;
 
             /* --- Приклейка клеем (если включена в настройках) --- */
             var glueCount    = 0;
@@ -919,9 +933,6 @@
         },
 
         _calculateLinoleum: function (L, W, rW, rL, area) {
-            /* --- Рулоны --- */
-            var rollCount = Math.ceil(area / (rW * rL));
-
             /* --- Горизонтальные стыки --- */
             var stripsCount = Math.ceil(W / rW);
             var hSeamsCount = stripsCount - 1;
@@ -943,7 +954,7 @@
             }
             var rollLeftover = lo;
             var wRem = W % rW;
-            var leftoverArea, verifyLeftover;
+            var leftoverArea, verifyLeftover, grassRolls;
             if (wRem > 0.001) {
                 var cutsPerW = Math.floor(rW / wRem);
                 var fracW    = rW % wRem;
@@ -952,17 +963,21 @@
                 if (avail >= L) {
                     leftoverArea   = parseFloat(((avail - L) * wRem + fracW * rollLeftoverFull).toFixed(2));
                     verifyLeftover = parseFloat((fRolls * rW * rL - area).toFixed(2));
+                    grassRolls = fRolls;
                 } else {
                     var stillNeed  = L - avail;
                     var mPerRoll   = cutsPerW * rL;
                     var nRolls     = Math.ceil(stillNeed / mPerRoll);
                     leftoverArea   = parseFloat(((nRolls * mPerRoll - stillNeed) * wRem + fracW * (rollLeftoverFull + nRolls * rL)).toFixed(2));
                     verifyLeftover = parseFloat(((fRolls + nRolls) * rW * rL - area).toFixed(2));
+                    grassRolls = fRolls + nRolls;
                 }
             } else {
                 leftoverArea   = parseFloat((rollLeftover * rW).toFixed(2));
                 verifyLeftover = parseFloat((Math.ceil(stripsCount * L / rL) * rW * rL - area).toFixed(2));
+                grassRolls = Math.ceil(stripsCount * L / rL);
             }
+            var rollCount    = grassRolls;
             var vSeamLen     = totalStyk * rW;
             var totalSeamLen = hSeamLen + vSeamLen;
 
@@ -982,7 +997,7 @@
 
             /* --- Стоимость покрытия --- */
             var price         = this.product ? (this.product.price || 0) : 0;
-            var grassBaseCost = area * price;
+            var grassBaseCost = rollCount * rW * rL * price;
 
             /* --- Разметка: краска --- */
             var markupType = this.$wrap.find('input[name="ssc_markup_type_' + this.calcId + '"]:checked').val() || 'none';
@@ -1040,9 +1055,6 @@
            Швы: шнур (+10%) ИЛИ скотч одностор. (+10%) ИЛИ холодная сварка (без цены)
            ------------------------------------------------------------------- */
         _calculateScenic: function (L, W, rW, rL, area) {
-            /* --- Рулоны --- */
-            var rollCount = Math.ceil(area / (rW * rL));
-
             /* --- Швы (те же формулы, что у линолеума) --- */
             var stripsCount = Math.ceil(W / rW);
             var hSeamsCount = stripsCount - 1;
@@ -1063,7 +1075,7 @@
             }
             var rollLeftover = lo;
             var wRem = W % rW;
-            var leftoverArea, verifyLeftover;
+            var leftoverArea, verifyLeftover, grassRolls;
             if (wRem > 0.001) {
                 var cutsPerW = Math.floor(rW / wRem);
                 var fracW    = rW % wRem;
@@ -1072,17 +1084,21 @@
                 if (avail >= L) {
                     leftoverArea   = parseFloat(((avail - L) * wRem + fracW * rollLeftoverFull).toFixed(2));
                     verifyLeftover = parseFloat((fRolls * rW * rL - area).toFixed(2));
+                    grassRolls = fRolls;
                 } else {
                     var stillNeed  = L - avail;
                     var mPerRoll   = cutsPerW * rL;
                     var nRolls     = Math.ceil(stillNeed / mPerRoll);
                     leftoverArea   = parseFloat(((nRolls * mPerRoll - stillNeed) * wRem + fracW * (rollLeftoverFull + nRolls * rL)).toFixed(2));
                     verifyLeftover = parseFloat(((fRolls + nRolls) * rW * rL - area).toFixed(2));
+                    grassRolls = fRolls + nRolls;
                 }
             } else {
                 leftoverArea   = parseFloat((rollLeftover * rW).toFixed(2));
                 verifyLeftover = parseFloat((Math.ceil(stripsCount * L / rL) * rW * rL - area).toFixed(2));
+                grassRolls = Math.ceil(stripsCount * L / rL);
             }
+            var rollCount    = grassRolls;
             var vSeamLen     = totalStyk * rW;
             var totalSeamLen = hSeamLen + vSeamLen;
 
@@ -1147,7 +1163,7 @@
 
             /* --- Стоимость покрытия --- */
             var price         = this.product ? (this.product.price || 0) : 0;
-            var grassBaseCost = area * price;
+            var grassBaseCost = rollCount * rW * rL * price;
 
             /* --- Разметка: краска (те же типы, что у линолеума) --- */
             var markupType = this.$wrap.find('input[name="ssc_markup_type_' + this.calcId + '"]:checked').val() || 'none';

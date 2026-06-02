@@ -442,7 +442,7 @@
     color: #8bc73f;
 }
 
-.ssc-length-val {
+.ssc-length-val, .ssc-width-val {
     font-size: 15px;
     font-weight: 600;
     color: #8bc73f;
