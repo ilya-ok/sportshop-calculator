@@ -305,11 +305,17 @@
             var imgUrl = '';
             var markupType = this.$wrap.find('input[name="ssc_markup_type_' + this.calcId + '"]:checked').val() || 'none';
 
-            // Пробуем найти изображение для подкатегории + типа разметки
-            if (this.selectedSubcategory && this.config.canvasImages && this.config.canvasImages[this.selectedSubcategory]) {
-                var subcatImages = this.config.canvasImages[this.selectedSubcategory];
+            // Пробуем найти изображение для подкатегории + типа разметки.
+            // На странице товара selectedSubcategory === null: используем slug подкатегории товара,
+            // а если не задан — slug главной категории калькулятора.
+            var lookupSlug = this.selectedSubcategory
+                || this.config.productSubcategorySlug
+                || this.config.categorySlug
+                || '';
+            if (lookupSlug && this.config.canvasImages && this.config.canvasImages[lookupSlug]) {
+                var subcatImages = this.config.canvasImages[lookupSlug];
                 if (typeof subcatImages === 'object' && !Array.isArray(subcatImages)) {
-                    // Новая вложенная структура
+                    // Новая вложенная структура: { markup_type: url }
                     imgUrl = subcatImages[markupType] || subcatImages['none'] || '';
                 } else {
                     // Обратная совместимость: старая плоская структура

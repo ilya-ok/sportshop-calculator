@@ -52,6 +52,7 @@ make_absolute_urls($images): array
     "paintPrice": 0,
     "companyName": "...",
     "siteDate": "01.01.2026",
+    "productSubcategorySlug": "dlya-futbola",
     "product": {
         "id": 123,
         "name": "Название товара",
@@ -70,6 +71,7 @@ make_absolute_urls($images): array
 
 `product` присутствует только в режиме `product`. В режиме `category` = `null`.
 `canvasImages` и `canvasImage` — уже абсолютные URL (конвертированы PHP-методами).
+`productSubcategorySlug` — slug подкатегории из `subcategory_slugs` калькулятора, к которой принадлежит текущий товар. Определяется через `has_term()` в PHP. Присутствует только в режиме `product`; пустая строка если товар не входит ни в одну из настроенных подкатегорий. Используется в `updateCanvasBg()` для подбора фона canvas по разметке.
 
 ## Режим category (страница категории)
 
@@ -161,7 +163,7 @@ if (!$subSelect.length) {
 
 **Акцентный цвет `#8bc73f`** — используется глобально: активные радио-кнопки и чекбоксы фильтров, активные карточки товаров, цена товара, площадь в результатах, кнопки КП и отправки, `accent-color` чекбоксов, граница итого. Hover: `#6fa32e`. Фон активных элементов: `#eef5e0` / `#f0f5e6`.
 
-**Иконки разметки** — из `/wp-content/calculator/`. Газон: `football.png`, `mini-football.png`, `tennis.png`, `hockey.png`. Линолеум: `volleyball.png`, `basketball.png`, `mini-football.png`. URL формируется через `home_url('/wp-content/calculator/')` в PHP. Для «Без разметки» — `<span class="ssc-markup-icon ssc-markup-icon--none">✕</span>`. Набор иконок определяется `$is_linoleum` в PHP при рендере.
+**Иконки разметки** — из `/wp-content/calculator/`. Газон: `football.png`, `mini-football.png`, `tennis.png`, `hockey.png`. Линолеум: `volleyball.svg`, `basketball.svg`, `mini-football.png`. URL формируется через `home_url('/wp-content/calculator/')` в PHP. Для «Без разметки» — `<span class="ssc-markup-icon ssc-markup-icon--none">✕</span>`. Набор иконок определяется `$is_linoleum` в PHP при рендере. Файлы `volleyball.png` и `basketball.png` не существуют — только `.svg`.
 
 **Canvas** — рисует шахматную раскладку рулонов. Ось X = длина (L), ось Y = ширина (W). При `rL >= L` вертикальные линии не рисуются. Canvas прозрачный (`ctx.clearRect`), фоновое изображение — HTML `<img>` под ним.
 

@@ -650,12 +650,12 @@ class SSC_Frontend {
 					<?php if ( $is_linoleum ) : ?>
 					<label class="ssc-radio-btn">
 						<input type="radio" name="ssc_markup_type_<?php echo $calc_id; ?>" value="volleyball">
-						<img src="<?php echo esc_url( $ssc_img . 'volleyball.png' ); ?>" class="ssc-markup-icon" alt="">
+						<img src="<?php echo esc_url( $ssc_img . 'volleyball.svg' ); ?>" class="ssc-markup-icon" alt="">
 						<?php esc_html_e( 'Волейбол', 'ssc' ); ?>
 					</label>
 					<label class="ssc-radio-btn">
 						<input type="radio" name="ssc_markup_type_<?php echo $calc_id; ?>" value="basketball">
-						<img src="<?php echo esc_url( $ssc_img . 'basketball.png' ); ?>" class="ssc-markup-icon" alt="">
+						<img src="<?php echo esc_url( $ssc_img . 'basketball.svg' ); ?>" class="ssc-markup-icon" alt="">
 						<?php esc_html_e( 'Баскетбол', 'ssc' ); ?>
 					</label>
 					<label class="ssc-radio-btn">
@@ -1108,6 +1108,18 @@ class SSC_Frontend {
 			$length_values = $lengths_raw ? array_map( 'ssc_attr_float', ssc_split_attr_values( $lengths_raw ) ) : array();
 			$length_value  = ! empty( $length_values ) ? $length_values[0] : 0;
 			$height_value = ssc_attr_float( $product->get_attribute( 'pa_vysota-vorsa' ) ); // если есть
+
+			// Определяем подкатегорию товара из списка подкатегорий калькулятора.
+			// Используется в JS для выбора правильного canvasImages[slug][markupType].
+			$product_subcat_slug = '';
+			$subcat_slugs = $calc['subcategory_slugs'] ?? array();
+			foreach ( $subcat_slugs as $slug ) {
+				if ( has_term( $slug, 'product_cat', $product->get_id() ) ) {
+					$product_subcat_slug = $slug;
+					break;
+				}
+			}
+			$config['productSubcategorySlug'] = $product_subcat_slug;
 
 			$config['product'] = array(
 				'id'            => $product->get_id(),

@@ -29,7 +29,7 @@
 
 12. **Чекбоксы доп. материалов** — `.ssc-result-val` скрыт по умолчанию (`display:none`). Управляется `syncCheckboxRows()`, который вызывается при каждом `updateResultsUI` и при смене чекбокса.
 
-13. **Иконки в кнопках разметки** — изображения из `/wp-content/calculator/`: `football.png`, `mini-football.png`, `tennis.png`, `hockey.png`. URL формируется через `home_url('/wp-content/calculator/')` в PHP.
+13. **Иконки в кнопках разметки** — изображения из `/wp-content/calculator/`. Газон: `football.png`, `mini-football.png`, `tennis.png`, `hockey.png`. Линолеум: `volleyball.svg`, `basketball.svg`, `mini-football.png`. Файлы `volleyball.png` и `basketball.png` НЕ существуют — только `.svg`. URL формируется через `home_url('/wp-content/calculator/')` в PHP. Расширения для волейбола и баскетбола разные в `render_category_calculator` (шорткод) и `render_calculator_core` (страница товара) — оба должны использовать `.svg`.
 
 14. **Синхронизация настроек** — при сохранении калькулятора на одном сайте сети, можно применить эти настройки ко всем остальным сайтам через кнопку в админке. Удобно для управления одинаковыми калькуляторами в разных городах.
 
@@ -81,3 +81,5 @@
    - **`leftoverArea`** = `rollLeftover × rW + (wRem > 0.001 ? (rW - wRem) × L : 0)` — торец последнего рулона + срезанная вдоль полоса. `wRem = W % rW`.
    - **`verifyLeftover`** = `Math.ceil(stripsCount × L / rL) × rW × rL − area` — площадь купленных рулонов (по фактической раскладке) минус площадь комнаты. Должна совпадать с `leftoverArea`. Использует `ceil(stripsCount × L / rL)`, а НЕ `ceil(area / (rW × rL))` — последнее даёт теоретический минимум рулонов по площади и не совпадает с фактическим количеством.
    - В `_calculateSimple` оба значения вычисляются только внутри `if (simpleRollsEnabled)`, в результат передаются как `|| 0`.
+
+38. **`updateCanvasBg` на страницах товара** — `selectedSubcategory` всегда `null` в режиме `product`, поэтому прямой поиск `canvasImages[selectedSubcategory]` не работает. `canvasImages` индексирован по slug'ам подкатегорий, а не по `categorySlug` (главной категории калькулятора). Решение: PHP определяет, к какой из `subcategory_slugs` принадлежит товар (`has_term()`), и передаёт этот slug в JS как `productSubcategorySlug`. JS в `updateCanvasBg()` ищет по приоритету: `selectedSubcategory || productSubcategorySlug || categorySlug`.
