@@ -1133,7 +1133,7 @@
                 var baseTapeCount   = Math.ceil(baseMeters / baseTapeVol);
                 var baseTapeDisplay = baseTapeCount * baseTapeVol;
                 baseCost            = baseTapeCount * baseTapePrice;
-                baseDisplay         = baseTapeCount + ' рул. (' + baseMeters.toFixed(1) + ' м.п.)';
+                baseDisplay         = baseMeters.toFixed(1) + ' м.п.';
             }
 
             /* --- Обработка швов --- */
@@ -1157,7 +1157,7 @@
                 seamCount    = Math.ceil(seamMeters / stVol);
                 seamMDisplay = seamCount * stVol;
                 seamCost     = seamCount * (this.config.scenicSeamTapePrice || 0);
-                seamDisplay  = seamCount + ' рул. (' + seamMeters.toFixed(1) + ' м.п. +10% подрез)';
+                seamDisplay  = seamMeters.toFixed(1) + ' м.п. +10% подрез';
             } else if (seamType === 'cold_weld') {
                 seamMeters   = totalSeamLen;
                 var weldVol  = this.config.scenicSeamWeldVol || 10;
@@ -1304,7 +1304,7 @@
             $r.find('.ssc-res-glue-base-val').text(res.glueCount + ' банок (' + res.glueKgDisplay + ' кг)');
             $r.find('.ssc-res-glue-base-cost').text(this._fmt(res.glueCost) + ' руб.');
 
-            $r.find('.ssc-res-tape-base-val').text(res.cordCount + ' рул. (' + res.cordMeters.toFixed(1) + ' м.п. +10% подрез)');
+            $r.find('.ssc-res-tape-base-val').text(res.cordMeters.toFixed(1) + ' м.п. +10% подрез');
             $r.find('.ssc-res-tape-base-cost').text(this._fmt(res.cordCost) + ' руб.');
 
             // Краска разметки
@@ -1331,7 +1331,7 @@
             }
             var cordChecked = this.$wrap.find('.ssc-tape-check').prop('checked');
             if (cordChecked) {
-                this.$wrap.find('.ssc-res-tape-base-val').text(res.cordCount + ' рул. (' + res.cordMeters.toFixed(1) + ' м.п. +10% подрез)');
+                this.$wrap.find('.ssc-res-tape-base-val').text(res.cordMeters.toFixed(1) + ' м.п. +10% подрез');
                 this.$wrap.find('.ssc-res-tape-base-cost').text(this._fmt(res.cordCost) + ' руб.');
             } else {
                 this.$wrap.find('.ssc-res-tape-base-val').text('');
@@ -1352,7 +1352,7 @@
             this.$wrap.find('.ssc-form-rolls').val(res.rollCount + ' шт');
             this.$wrap.find('.ssc-form-seams').val(res.totalSeamLen.toFixed(1) + ' м.п.');
             this.$wrap.find('.ssc-form-glue').val(res.glueCount + ' банок (' + res.glueKgDisplay + ' кг)');
-            this.$wrap.find('.ssc-form-tape').val(res.cordCount + ' рул. (' + res.cordMDisplay + ' м.п.)');
+            this.$wrap.find('.ssc-form-tape').val(res.cordMDisplay + ' м.п.');
             this.$wrap.find('.ssc-form-total').val(this._fmt(total));
         },
 
@@ -1427,11 +1427,11 @@
             }
 
             // Лента
-            $r.find('.ssc-res-tape-base-val').text(res.baseTapeCount + ' рул. (' + res.baseTapeMeters.toFixed(1) + ' м.п. +5% подрез)');
+            $r.find('.ssc-res-tape-base-val').text(res.baseTapeMeters.toFixed(1) + ' м.п. +5% подрез');
             $r.find('.ssc-res-tape-base-cost').text(this._fmt(res.baseTapeCost) + ' руб.');
             $r.find('.ssc-res-tape-markup').toggle(hasMarkup);
             if (hasMarkup) {
-                $r.find('.ssc-res-tape-markup-val').text(res.markupTapeCount + ' рул. (' + res.markupTapeMeters.toFixed(1) + ' м.п. +5% подрез)');
+                $r.find('.ssc-res-tape-markup-val').text(res.markupTapeMeters.toFixed(1) + ' м.п. +5% подрез');
                 $r.find('.ssc-res-tape-markup-cost').text(this._fmt(res.markupTapeCost) + ' руб.');
             }
 
@@ -1467,7 +1467,7 @@
             var tapeChecked = this.$wrap.find('.ssc-tape-check').prop('checked');
             this.$wrap.find('.ssc-tape-sub-label').toggle(tapeChecked);
             if (tapeChecked) {
-                this.$wrap.find('.ssc-res-tape-base-val').text(res.baseTapeCount + ' рул. (' + res.baseTapeMeters.toFixed(1) + ' м.п. +5% подрез)');
+                this.$wrap.find('.ssc-res-tape-base-val').text(res.baseTapeMeters.toFixed(1) + ' м.п. +5% подрез');
                 this.$wrap.find('.ssc-res-tape-base-cost').text(this._fmt(res.baseTapeCost) + ' руб.');
             } else {
                 this.$wrap.find('.ssc-res-tape-base-val').text('');
@@ -1475,7 +1475,7 @@
             }
             this.$wrap.find('.ssc-res-tape-markup').toggle(tapeChecked && hasMarkup);
             if (tapeChecked && hasMarkup) {
-                this.$wrap.find('.ssc-res-tape-markup-val').text(res.markupTapeCount + ' рул. (' + res.markupTapeMeters.toFixed(1) + ' м.п. +5% подрез)');
+                this.$wrap.find('.ssc-res-tape-markup-val').text(res.markupTapeMeters.toFixed(1) + ' м.п. +5% подрез');
                 this.$wrap.find('.ssc-res-tape-markup-cost').text(this._fmt(res.markupTapeCost) + ' руб.');
             }
 
@@ -1504,7 +1504,7 @@
             this.$wrap.find('.ssc-form-rolls').val(res.rollCount + ' шт');
             this.$wrap.find('.ssc-form-seams').val(res.totalSeamLen.toFixed(1) + ' м.п.');
             this.$wrap.find('.ssc-form-glue').val(res.glueCount + ' банок (' + res.glueKgDisplay + ' кг)');
-            this.$wrap.find('.ssc-form-tape').val(res.tapeCount + ' рул. (' + res.tapeMDisplay + ' м.п.)');
+            this.$wrap.find('.ssc-form-tape').val(res.tapeMDisplay + ' м.п.');
             this.$wrap.find('.ssc-form-total').val(this._fmt(total));
         },
 
@@ -1746,7 +1746,7 @@
                 ['Вертикальных стыков', res.totalStyk + ' шт'],
                 ['Длина швов (всего)', res.totalSeamLen.toFixed(1) + ' м.п.'],
                 ['Клей', res.glueCount + ' банок (' + res.glueKgDisplay + ' кг)  ≈ ' + self._fmt(res.glueCost) + ' руб.'],
-                ['Шовная лента', res.tapeCount + ' рул. (' + res.tapeMDisplay + ' м.п.)  ≈ ' + self._fmt(res.tapeCost) + ' руб.'],
+                ['Шовная лента', res.tapeMDisplay + ' м.п.  ≈ ' + self._fmt(res.tapeCost) + ' руб.'],
             ];
 
             if (config.sandEnabled && res.sandKg) {
