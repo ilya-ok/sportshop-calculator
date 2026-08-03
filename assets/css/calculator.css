@@ -797,6 +797,7 @@
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
     .ssc-step { flex-direction: column; gap: 8px; }
+    .ssc-step__content { width: 100%; }
     .ssc-section-title { text-align: left; width: auto; }
     .ssc-dims-and-canvas { flex-direction: column; }
     .ssc-canvas-wrap { width: 100%; }
@@ -804,6 +805,30 @@
     .ssc-modal__box { padding: 20px 16px; }
     .ssc-roll-row { flex-direction: column; align-items: flex-start; gap: 8px; }
     .ssc-roll-row__label { min-width: unset; }
+    .ssc-roll-params { flex-direction: row; flex-wrap: wrap; }
+
+    /* Строки результатов — в столбик */
+    .ssc-result-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    .ssc-result-val { text-align: left; }
+
+    .ssc-results--table .ssc-result-row {
+        grid-template-columns: 1fr;
+        border-bottom: 1px solid #cccccc;
+        width: 100%;
+    }
+    .ssc-results--table .ssc-result-sub { justify-content: flex-start; }
+    .ssc-results--table .ssc-result-val {
+        text-align: left;
+        white-space: normal;
+    }
+    .ssc-results--table .ssc-result-price {
+        text-align: left;
+        padding-left: 0;
+    }
 }
 
 /* --------------------------------------------------------------------------

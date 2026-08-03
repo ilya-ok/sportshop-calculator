@@ -161,6 +161,19 @@ if (!$subSelect.length) {
 
 На мобильных (≤768px): `.ssc-step` переключается в `flex-direction: column`, заголовок выравнивается влево.
 
+### Мобильная адаптивность (≤768px) — calculator.css, добавлено 2026-07-07
+
+| Селектор | Что меняется |
+|----------|-------------|
+| `.ssc-step__content` | `width: 100%` — растягивается на всю ширину в column-flex родителе |
+| `.ssc-roll-params` | `flex-direction: row; flex-wrap: wrap` — параметры рулона в строку |
+| `.ssc-result-row` | `flex-direction: column; align-items: flex-start; gap: 2px` — лейбл и значение в столбик |
+| `.ssc-result-val` | `text-align: left` |
+| `.ssc-results--table .ssc-result-row` | `grid-template-columns: 1fr; border-bottom: 1px solid #ccc; width: 100%` — одна колонка на всю ширину |
+| `.ssc-results--table .ssc-result-sub` | `justify-content: flex-start` |
+| `.ssc-results--table .ssc-result-val` | `text-align: left; white-space: normal` |
+| `.ssc-results--table .ssc-result-price` | `text-align: left; padding-left: 0` |
+
 **Акцентный цвет `#8bc73f`** — используется глобально: активные радио-кнопки и чекбоксы фильтров, активные карточки товаров, цена товара, площадь в результатах, кнопки КП и отправки, `accent-color` чекбоксов, граница итого. Hover: `#6fa32e`. Фон активных элементов: `#eef5e0` / `#f0f5e6`.
 
 **Иконки разметки** — из `/wp-content/calculator/`. Газон: `football.png`, `mini-football.png`, `tennis.png`, `hockey.png`. Линолеум: `volleyball.svg`, `basketball.svg`, `mini-football.png`. URL формируется через `home_url('/wp-content/calculator/')` в PHP. Для «Без разметки» — `<span class="ssc-markup-icon ssc-markup-icon--none">✕</span>`. Набор иконок определяется `$is_linoleum` в PHP при рендере. Файлы `volleyball.png` и `basketball.png` не существуют — только `.svg`.
