@@ -51,8 +51,8 @@ class SSC_Admin {
 			return;
 		}
 		wp_enqueue_media();
-		wp_enqueue_style( 'ssc-admin', SSC_PLUGIN_URL . 'assets/css/admin.css', array(), SSC_VERSION );
-		wp_enqueue_script( 'ssc-admin', SSC_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery' ), SSC_VERSION, true );
+		wp_enqueue_style( 'ssc-admin', SSC_PLUGIN_URL . 'assets/css/admin.css', array(), filemtime( SSC_PLUGIN_DIR . 'assets/css/admin.css' ) );
+		wp_enqueue_script( 'ssc-admin', SSC_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery', 'jquery-ui-sortable' ), filemtime( SSC_PLUGIN_DIR . 'assets/js/admin.js' ), true );
 		wp_localize_script(
 			'ssc-admin',
 			'sscAdmin',
@@ -198,6 +198,23 @@ class SSC_Admin {
 								<p class="description">Выбранные атрибуты будут показаны как фильтр на странице категории для сужения списка товаров.</p>
 							</td>
 						</tr>
+						<tr class="ssc-grass-only">
+							<th>Атрибуты в списке покрытий</th>
+							<td>
+								<div id="ssc-product-display-attrs" class="ssc-filter-attrs-wrap" data-default-order="<?php echo esc_attr( wp_json_encode( ssc_get_product_display_attrs( array() ) ) ); ?>">
+									<?php foreach ( wc_get_attribute_taxonomies() as $attribute ) : ?>
+										<div class="ssc-attr-check">
+											<span class="ssc-attr-drag dashicons dashicons-menu" aria-hidden="true"></span>
+											<label>
+												<input type="checkbox" value="<?php echo esc_attr( $attribute->attribute_name ); ?>" <?php checked( in_array( $attribute->attribute_name, ssc_get_product_display_attrs( array() ), true ) ); ?>>
+												<?php echo esc_html( $attribute->attribute_label ?: $attribute->attribute_name ); ?>
+											</label>
+										</div>
+									<?php endforeach; ?>
+								</div>
+								<p class="description">Выберите столбцы таблицы и перетащите атрибуты за значок, чтобы задать их порядок слева направо.</p>
+							</td>
+						</tr>
 						<tr>
 							<th><label for="ssc-canvas-image"><?php esc_html_e( 'Фоновое изображение canvas', 'ssc' ); ?></label></th>
 							<td>
@@ -249,6 +266,17 @@ class SSC_Admin {
 							</th>
 							<td><input type="number" id="ssc-tape-volume" value="50" min="1" step="1" class="small-text"></td>
 						</tr>
+						<?php foreach ( array( 'tape' => 'Шовная лента', 'glue' => 'Клей' ) as $material => $material_label ) : ?>
+						<tr class="ssc-grass-only">
+							<th><?php echo esc_html( $material_label ); ?> — <?php esc_html_e( 'товар в смете UFgrass', 'ssc' ); ?></th>
+							<td>
+								<label for="ssc-<?php echo esc_attr( $material ); ?>-product-url"><?php esc_html_e( 'Ссылка на товар', 'ssc' ); ?></label><br>
+								<input type="text" id="ssc-<?php echo esc_attr( $material ); ?>-product-url" class="regular-text" placeholder="/product/nazvanie-tovara/"><br>
+								<label for="ssc-<?php echo esc_attr( $material ); ?>-product-text"><?php esc_html_e( 'Текст ссылки', 'ssc' ); ?></label><br>
+								<input type="text" id="ssc-<?php echo esc_attr( $material ); ?>-product-text" class="regular-text">
+							</td>
+						</tr>
+						<?php endforeach; ?>
 						<tr class="ssc-grass-only">
 							<th><?php esc_html_e( 'Кварцевый песок', 'ssc' ); ?></th>
 							<td>
@@ -456,6 +484,7 @@ class SSC_Admin {
 			'width_attr'         => sanitize_key( $_POST['width_attr'] ?? '' ),
 			'length_attr'        => sanitize_key( $_POST['length_attr'] ?? '' ),
 			'filter_attrs'       => $filter_attrs,
+			'product_display_attrs' => isset( $_POST['product_display_attrs'] ) ? (array) wp_unslash( $_POST['product_display_attrs'] ) : array(),
 			'canvas_image'       => esc_url_raw( $_POST['canvas_image'] ?? '' ),
 			'glue_price'              => absint( $_POST['glue_price'] ?? 4000 ),
 			'glue_volume'             => max( 1, absint( $_POST['glue_volume'] ?? 10 ) ),
@@ -482,6 +511,14 @@ class SSC_Admin {
 			'admin_email'        => sanitize_email( $_POST['admin_email'] ?? '' ),
 			'company_name'       => sanitize_text_field( $_POST['company_name'] ?? '' ),
 		);
+
+		$previous = $data['id'] ? ssc_get_calculator( $data['id'] ) : array();
+		foreach ( array( 'tape', 'glue' ) as $material ) {
+			$url_key  = $material . '_product_url';
+			$text_key = $material . '_product_text';
+			$data[ $url_key ]  = isset( $_POST[ $url_key ] ) && is_string( $_POST[ $url_key ] ) ? wp_unslash( $_POST[ $url_key ] ) : ( $previous[ $url_key ] ?? '' );
+			$data[ $text_key ] = isset( $_POST[ $text_key ] ) && is_string( $_POST[ $text_key ] ) ? wp_unslash( $_POST[ $text_key ] ) : ( $previous[ $text_key ] ?? '' );
+		}
 
 		$id   = ssc_save_calculator( $data );
 		$calc = ssc_get_calculator( $id );
@@ -520,6 +557,7 @@ class SSC_Admin {
 		if ( ! $calc ) {
 			wp_send_json_error( 'Not found' );
 		}
+		$calc['product_display_attrs'] = ssc_get_product_display_attrs( $calc );
 		wp_send_json_success( $calc );
 	}
 

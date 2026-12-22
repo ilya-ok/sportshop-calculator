@@ -1,0 +1,1508 @@
+/* Full-page grass calculator. Product tabs and the other calculator types keep their layout. */
+.ssc-grass-calculator-page .entry-content {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.ssc-grass-calculator-page .entry-header .entry-title {
+    margin: 0 0 4px;
+    text-align: left;
+}
+
+.ssc-grass-calculator-page .woocommerce-breadcrumb {
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.ssc-calculator--ufgrass,
+.ssc-ufgrass-popup {
+    /* Theme tokens are inherited by the calculator and the portalled popup.
+       Neutral fallbacks keep this plugin independent of SportShop. */
+    --ssc-accent: var(--sportshop-ui-primary, #6c757d);
+    --ssc-accent-dark: var(--sportshop-ui-primary-dark, #495057);
+    --ssc-soft: var(--sportshop-ui-soft, #f5f5f5);
+    --ssc-line: var(--sportshop-ui-border, #ccc);
+    --ssc-ink: var(--sportshop-ui-text, #1e222e);
+    --ssc-muted: var(--sportshop-ui-muted, #6f6f6f);
+    --ssc-coral: var(--sportshop-ui-icon, #6c757d);
+    --ssc-surface: var(--sportshop-ui-surface, #fff);
+    --ssc-surface-muted: var(--sportshop-ui-surface-muted, #f5f5f5);
+    color: var(--ssc-ink);
+    font-family: var(--sportshop-ui-font-family, inherit);
+    font-size: max(var(--sportshop-ui-font-min, 12px), var(--sportshop-ui-font-size, 16px));
+    line-height: var(--sportshop-ui-line-height, 1.6);
+}
+
+.ssc-calculator--ufgrass {
+    max-width: none;
+    margin: 0 0 36px;
+}
+
+.ssc-calculator--ufgrass [hidden] {
+    display: none !important;
+}
+
+.ssc-calculator--ufgrass button,
+.ssc-ufgrass-popup button {
+    font: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+    box-shadow: none;
+}
+
+.ssc-calculator--ufgrass button:focus-visible,
+.ssc-calculator--ufgrass a:focus-visible,
+.ssc-ufgrass-popup button:focus-visible,
+.ssc-ufgrass-popup input:focus-visible {
+    outline: 3px solid var(--ssc-accent);
+    outline-offset: 4px;
+}
+
+.ssc-ui-icon {
+    display: block;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 auto;
+}
+
+.ssc-calculator--ufgrass .ssc-intro {
+    margin: 0 0 26px;
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.125));
+    color: var(--ssc-ink);
+}
+
+.ssc-calculator--ufgrass .ssc-step {
+    display: block;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    scroll-margin-top: 24px;
+}
+
+.ssc-calculator--ufgrass .ssc-ui-panel {
+    padding: 20px 22px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 16px;
+    background: var(--ssc-surface);
+}
+
+.ssc-calculator--ufgrass .ssc-markup-type-wrap.ssc-ui-panel {
+    padding-inline: 0;
+    border: 0;
+}
+
+.ssc-calculator--ufgrass .ssc-section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: auto;
+    margin: 0 0 18px;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.4375));
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+}
+
+.ssc-calculator--ufgrass .ssc-section-title::after {
+    content: none;
+}
+
+.ssc-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 46px;
+    padding: 2px 9px;
+    border-radius: 11px;
+    background: var(--ssc-soft);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.3125));
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.ssc-calculator--ufgrass .ssc-step__content {
+    width: 100%;
+    max-width: none;
+}
+
+.ssc-calculator--ufgrass .ssc-subcategory-select {
+    display: none;
+}
+
+.ssc-category-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.ssc-calculator--ufgrass .ssc-category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 112px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 16px;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.ssc-category-tile .ssc-ui-icon {
+    color: var(--ssc-coral);
+}
+
+.ssc-calculator--ufgrass .ssc-category-tile:hover,
+.ssc-calculator--ufgrass .ssc-category-tile.is-active {
+    border-color: var(--ssc-accent);
+    background: var(--ssc-soft);
+}
+
+.ssc-calculator--ufgrass .ssc-filter-wrap {
+    margin: 0 0 12px;
+    padding: 0;
+}
+
+.ssc-calculator--ufgrass .ssc-filter-attr {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.ssc-calculator--ufgrass .ssc-filter-attr__label {
+    padding-top: 7px;
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.9375));
+    font-weight: 500;
+    color: var(--ssc-ink);
+}
+
+.ssc-calculator--ufgrass .ssc-filter-attr__values {
+    gap: 9px 12px;
+}
+
+.ssc-calculator--ufgrass .ssc-filter-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    min-width: 100px;
+    margin: 0;
+    padding: 5px 12px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 10px;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.ssc-calculator--ufgrass .ssc-filter-check:has(input:checked) {
+    border-color: var(--ssc-accent);
+    background: var(--ssc-soft);
+}
+
+.ssc-calculator--ufgrass input[type="checkbox"],
+.ssc-calculator--ufgrass .ssc-radio-btn input[type="radio"],
+.ssc-ufgrass-popup .ssc-product-card input[type="radio"] {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--ssc-accent);
+    cursor: pointer;
+}
+
+.ssc-calculator--ufgrass .ssc-ui-hint {
+    margin: 7px 0 10px;
+    color: var(--ssc-muted);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.ssc-calculator--ufgrass .ssc-selected-product:not([hidden]) ~ .ssc-select-product-hint {
+    display: none;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn {
+    width: 100%;
+    max-width: none;
+    min-height: 48px;
+    margin: 10px 0 6px;
+    padding: 10px 17px;
+    border: 1px solid var(--ssc-accent);
+    border-radius: 12px;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.0625));
+    font-weight: 500;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn:disabled {
+    border-color: var(--ssc-line);
+    color: var(--ssc-muted);
+    cursor: default;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn__label {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 13px;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn__count {
+    color: inherit;
+    font: inherit;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn__count::before {
+    content: '·';
+    margin-right: 5px;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn__count::after {
+    content: none;
+}
+
+.ssc-calculator--ufgrass .ssc-select-product-btn__arrow {
+    width: 9px;
+    height: 9px;
+    margin: -4px 5px 0 15px;
+    border-width: 1.5px;
+    border-color: var(--ssc-ink);
+}
+
+.ssc-selected-product {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 16px 0 0;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: var(--ssc-surface-muted);
+}
+
+.ssc-selected-product__image {
+    width: 112px;
+    height: 58px;
+    border-radius: 9px;
+    object-fit: cover;
+}
+
+.ssc-selected-product__details {
+    flex: 1;
+    min-width: 0;
+}
+
+.ssc-selected-product__details > span {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ssc-muted);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+}
+
+.ssc-selected-product__name {
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.0625));
+    font-weight: 500;
+}
+
+.ssc-selected-product__price {
+    padding-left: 26px;
+    border-left: 1px solid var(--ssc-line);
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.ssc-calculator--ufgrass .ssc-change-product {
+    margin: 0 0 0 auto;
+    padding: 8px 0 8px 24px;
+    border: 0;
+    background: transparent;
+    color: var(--ssc-accent-dark);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.ssc-calculator--ufgrass .ssc-roll-params {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px 30px;
+}
+
+.ssc-calculator--ufgrass .ssc-roll-row {
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.ssc-calculator--ufgrass .ssc-roll-row__label {
+    min-width: 0;
+    padding: 0;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+}
+
+.ssc-calculator--ufgrass .ssc-width-list {
+    align-items: center;
+    gap: 14px;
+}
+
+.ssc-calculator--ufgrass .ssc-radio-btn {
+    gap: 12px;
+    min-width: 118px;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 18px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 11px;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 400;
+}
+
+.ssc-calculator--ufgrass .ssc-radio-btn:has(input:checked) {
+    border-color: var(--ssc-accent);
+    background: var(--ssc-soft);
+    color: var(--ssc-ink);
+}
+
+.ssc-calculator--ufgrass .ssc-length-field {
+    padding-left: 30px;
+    border-left: 1px solid var(--ssc-line);
+}
+
+.ssc-calculator--ufgrass .ssc-length-val,
+.ssc-calculator--ufgrass .ssc-width-val {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    min-width: 110px;
+    padding: 8px 18px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 8px;
+    background: var(--ssc-surface-muted);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 400;
+}
+
+.ssc-calculator--ufgrass .ssc-length-val::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    margin-right: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23878b85' stroke-width='1.5'%3E%3Crect x='5' y='10' width='14' height='11' rx='2'/%3E%3Cpath d='M8 10V6a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.ssc-calculator--ufgrass .ssc-dims-fields {
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 16px;
+    margin: 6px 0 26px;
+}
+
+.ssc-calculator--ufgrass .ssc-dims-inputs,
+.ssc-calculator--ufgrass .ssc-dims-output {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.ssc-calculator--ufgrass .ssc-field-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.ssc-calculator--ufgrass .ssc-field-group > label {
+    margin: 0;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 400;
+}
+
+.ssc-calculator--ufgrass .ssc-counter {
+    height: 44px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 10px;
+    background: var(--ssc-surface);
+}
+
+.ssc-calculator--ufgrass .ssc-counter__btn {
+    align-items: center;
+    width: 43px;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.5));
+    font-weight: 400;
+}
+
+.ssc-calculator--ufgrass .ssc-counter__btn:hover {
+    background: var(--ssc-soft);
+}
+
+.ssc-calculator--ufgrass .ssc-dims-fields .ssc-counter__btn > span {
+    line-height: 1;
+    transform: translateY(-1px);
+}
+
+.ssc-calculator--ufgrass .ssc-counter__val {
+    width: 72px;
+    height: 42px;
+    padding: 0 4px;
+    border: 0;
+    border-right: 1px solid var(--ssc-line);
+    border-left: 1px solid var(--ssc-line);
+    border-radius: 0;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.1875));
+    font-weight: 400;
+    text-align: center;
+    box-shadow: none;
+    appearance: textfield;
+}
+
+.ssc-counter__val::-webkit-inner-spin-button,
+.ssc-counter__val::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.ssc-calculator--ufgrass .ssc-dims-x {
+    padding: 0;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.375));
+}
+
+.ssc-calculator--ufgrass .ssc-dims-eq {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 18px;
+    border-radius: 11px;
+    background: var(--ssc-soft);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+}
+
+.ssc-calculator--ufgrass .ssc-area-result {
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.25));
+}
+
+.ssc-calculator--ufgrass .ssc-field-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ssc-ruler-width, 68px);
+    grid-template-rows: auto auto var(--ssc-ruler-height, 40px);
+    align-items: stretch;
+    gap: 0;
+    max-width: 910px;
+    margin: 0 auto;
+}
+
+.ssc-calculator--ufgrass .ssc-canvas-wrap {
+    grid-area: 2 / 1;
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9px;
+}
+
+.ssc-calculator--ufgrass .ssc-canvas-bg,
+.ssc-calculator--ufgrass .ssc-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    object-fit: fill;
+}
+
+.ssc-field-measure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+}
+
+.ssc-field-measure::before {
+    content: '';
+    position: absolute;
+    background: var(--ssc-muted);
+}
+
+.ssc-field-measure span {
+    position: relative;
+    z-index: 1;
+    padding: 2px 10px;
+    background: var(--ssc-surface);
+}
+
+.ssc-field-measure--length {
+    grid-column: 1;
+    grid-row: 3;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238e928c'%3E%3Cpath d='m6 2-4 4 4 4'/%3E%3C/svg%3E") left center no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238e928c'%3E%3Cpath d='m6 2 4 4-4 4'/%3E%3C/svg%3E") right center no-repeat;
+}
+
+.ssc-field-measure--length::before {
+    right: 3px;
+    left: 3px;
+    height: 1px;
+}
+
+.ssc-field-measure--width {
+    grid-column: 2;
+    grid-row: 2;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238e928c'%3E%3Cpath d='m2 6 4-4 4 4'/%3E%3C/svg%3E") center top no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238e928c'%3E%3Cpath d='m2 6 4 4 4-4'/%3E%3C/svg%3E") center bottom no-repeat;
+}
+
+.ssc-field-measure--width::before {
+    top: 3px;
+    bottom: 3px;
+    width: 1px;
+}
+
+.ssc-calculator--ufgrass .ssc-preview-caption,
+.ssc-calculator--ufgrass .ssc-markup-hint {
+    color: var(--ssc-muted);
+}
+
+.ssc-calculator--ufgrass .ssc-markup-hint {
+    margin-top: 20px;
+}
+
+.ssc-calculator--ufgrass .ssc-markup-type-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ssc-calculator--ufgrass .ssc-markup-type-list .ssc-radio-btn {
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 84px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+}
+
+.ssc-markup-tile-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.9375));
+}
+
+.ssc-markup-tile-body .ssc-ui-icon {
+    width: 42px;
+    height: 42px;
+    color: var(--ssc-coral);
+}
+
+.ssc-calculator--ufgrass .ssc-results {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.ssc-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0 26px;
+}
+
+.ssc-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 82px;
+    padding: 14px 20px;
+    border: 1px solid var(--ssc-line);
+    border-radius: 15px;
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.9375));
+}
+
+.ssc-summary-card > .ssc-ui-icon {
+    width: 52px;
+    height: 47px;
+    color: var(--ssc-accent);
+}
+
+.ssc-summary-card > span:not([hidden]) {
+    flex: 1;
+    padding-left: 20px;
+    border-left: 1px solid var(--ssc-line);
+}
+
+.ssc-summary-card strong {
+    display: inline;
+    color: var(--ssc-ink);
+    white-space: nowrap;
+    margin-left: 5px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ssc-leftover-note {
+    margin: -12px 0 16px;
+    color: var(--ssc-muted);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+}
+
+.ssc-estimate {
+    overflow: hidden;
+    border: 1px solid var(--ssc-line);
+    border-radius: 15px;
+}
+
+.ssc-estimate-heading,
+.ssc-calculator--ufgrass .ssc-estimate .ssc-result-row {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr) 125px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 12px 28px;
+    border-bottom: 1px solid var(--ssc-line);
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    line-height: 1.5;
+}
+
+.ssc-estimate-heading {
+    background: var(--ssc-surface-muted);
+    font-weight: 600;
+}
+
+.ssc-estimate-heading > :last-child {
+    font-weight: 700;
+    text-align: right;
+}
+
+.ssc-estimate-product[hidden],
+.ssc-result-product[hidden] {
+    display: none;
+}
+
+.ssc-calculator--ufgrass .ssc-estimate a.ssc-result-product {
+    color: var(--ssc-accent-dark);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+    .ssc-estimate--has-products .ssc-estimate-heading,
+    .ssc-calculator--ufgrass .ssc-estimate--has-products .ssc-result-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .85fr) 125px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate--has-products .ssc-result-price {
+        grid-column: 4;
+    }
+}
+
+.ssc-calculator--ufgrass .ssc-result-label,
+.ssc-calculator--ufgrass .ssc-checkbox-label {
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 400;
+}
+
+.ssc-calculator--ufgrass .ssc-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+}
+
+.ssc-calculator--ufgrass .ssc-estimate .ssc-result-sub {
+    display: block;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+}
+
+.ssc-calculator--ufgrass .ssc-estimate .ssc-result-val,
+.ssc-calculator--ufgrass .ssc-estimate .ssc-result-label-sub {
+    color: inherit;
+    font-size: inherit;
+    font-weight: 400;
+    text-align: left;
+    white-space: normal;
+}
+
+.ssc-calculator--ufgrass .ssc-estimate .ssc-result-val {
+    display: inline;
+}
+
+.ssc-calculator--ufgrass .ssc-estimate .ssc-result-price {
+    padding: 0;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ssc-calculator--ufgrass .ssc-estimate .ssc-total {
+    margin: 0;
+    padding: 18px 28px;
+    border: 0;
+    background: var(--ssc-soft);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.4375));
+    font-weight: 600;
+}
+
+.ssc-calculator--ufgrass .ssc-total small {
+    display: block;
+    color: var(--sportshop-ui-icon, #fe6945);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    font-weight: 400;
+}
+
+.ssc-calculator--ufgrass .ssc-res-total {
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.5625));
+    font-weight: 700;
+}
+
+.ssc-help-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 36px 0 0;
+    padding: 13px 22px;
+    border-radius: 15px;
+    background: var(--ssc-soft);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.9375));
+}
+
+.ssc-help-strip > .ssc-ui-icon {
+    width: 35px;
+    height: 35px;
+    color: var(--ssc-accent);
+}
+
+.ssc-help-strip > div {
+    flex: 1;
+}
+
+.ssc-help-strip p {
+    margin: 0;
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+}
+
+.ssc-calculator--ufgrass .ssc-help-strip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ssc-ink);
+    min-width: 0;
+    font-size: 20px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.ssc-help-email .ssc-ui-icon {
+    width: 30px;
+    height: 30px;
+    color: var(--ssc-coral);
+}
+
+.ssc-help-phone {
+    margin-left: 14px;
+    padding-left: 24px;
+    border-left: 1px solid var(--ssc-line);
+}
+
+/* Magnific moves this dialog outside the calculator element. */
+.ssc-ufgrass-popup .mfp-content {
+    width: 100%;
+    max-width: 860px;
+    margin: 24px auto;
+    padding: 0;
+    border-radius: 22px;
+    background: var(--ssc-surface);
+    box-shadow: 0 12px 50px rgb(0 0 0 / 14%);
+    text-align: left;
+}
+
+.ssc-ufgrass-popup.mfp-bg {
+    background: var(--ssc-ink);
+    opacity: .44;
+}
+
+.ssc-ufgrass-popup .ssc-product-dialog {
+    padding: 0;
+    border-radius: inherit;
+    background: var(--ssc-surface);
+    overflow: hidden;
+}
+
+.ssc-product-dialog__header {
+    padding: 20px 30px 18px;
+}
+
+.ssc-product-dialog__header h2 {
+    margin: 0 40px 3px 0;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.8125));
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.ssc-product-dialog__header p {
+    margin: 0;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+}
+
+.ssc-ufgrass-popup .mfp-close {
+    top: 13px;
+    right: 14px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.8125));
+    line-height: 40px;
+    opacity: 1;
+}
+
+.ssc-ufgrass-popup .ssc-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: min(520px, calc(100dvh - 245px));
+    margin: 0 12px 0 24px;
+    padding: 0 10px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ssc-line) var(--ssc-surface-muted);
+}
+
+.ssc-ufgrass-popup .ssc-product-card {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 67px;
+    margin: 0;
+    padding: 7px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--ssc-line);
+    border-radius: 0;
+    background: var(--ssc-surface);
+    color: var(--ssc-ink);
+    box-sizing: border-box;
+}
+
+.ssc-ufgrass-popup .ssc-product-card:hover,
+.ssc-ufgrass-popup .ssc-product-card--active,
+.ssc-ufgrass-popup .ssc-product-card:has(input:checked) {
+    border-radius: 12px;
+    background: var(--ssc-soft);
+}
+
+.ssc-ufgrass-popup .ssc-prod-img {
+    width: 64px;
+    height: 52px;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.ssc-ufgrass-popup .ssc-prod-info {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+}
+
+.ssc-ufgrass-popup .ssc-prod-name {
+    overflow: visible;
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: normal;
+    text-overflow: clip;
+}
+
+.ssc-ufgrass-popup .ssc-prod-attrs {
+    display: none;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table {
+    width: 100%;
+    table-layout: auto;
+    margin: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table .ssc-product-card {
+    display: table-row;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table th,
+.ssc-ufgrass-popup .ssc-product-attributes-table td {
+    display: table-cell;
+    padding: 8px;
+    border: 0;
+    border-bottom: 1px solid var(--ssc-line);
+    vertical-align: middle;
+    background: transparent;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ssc-surface);
+    font-weight: 600;
+    font-size: max(var(--sportshop-ui-font-min, 12px), 0.875rem);
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table .ssc-prod-name {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table th:first-child,
+.ssc-ufgrass-popup .ssc-product-attributes-table th.ssc-prod-name:nth-child(2),
+.ssc-ufgrass-popup .ssc-product-attributes-table td.ssc-prod-name:nth-child(3) {
+    text-align: left;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table .ssc-product-radio,
+.ssc-ufgrass-popup .ssc-product-attributes-table .ssc-product-image {
+    width: 1px;
+    white-space: nowrap;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table .ssc-prod-img {
+    display: block;
+    max-width: none;
+}
+
+.ssc-ufgrass-popup .ssc-prod-price,
+.ssc-ufgrass-popup .woocommerce-Price-amount {
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.0625));
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ssc-ufgrass-popup .ssc-product-attributes-table th:last-child {
+    font-weight: 700;
+}
+
+.ssc-product-dialog__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 26px;
+    border-top: 1px solid var(--ssc-line);
+    color: var(--ssc-muted);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+}
+
+.ssc-ufgrass-popup .ssc-product-confirm {
+    min-height: 44px;
+    min-width: 230px;
+    margin: 0;
+    padding: 10px 24px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--ssc-accent);
+    color: var(--ssc-ink);
+    font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1));
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ssc-ufgrass-popup .ssc-product-confirm:hover {
+    background: var(--ssc-accent-dark);
+    color: var(--ssc-surface);
+}
+
+.ssc-ufgrass-popup .ssc-product-confirm:disabled {
+    background: var(--ssc-soft);
+    color: var(--ssc-muted);
+    cursor: default;
+}
+
+@media (max-width: 1100px) {
+    .ssc-calculator--ufgrass .ssc-markup-type-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ssc-calculator--ufgrass .ssc-filter-attr {
+        grid-template-columns: 215px minmax(0, 1fr);
+    }
+
+    .ssc-calculator--ufgrass .ssc-length-field {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .ssc-selected-product {
+        flex-wrap: wrap;
+    }
+
+    .ssc-selected-product__price {
+        padding-left: 14px;
+    }
+
+    .ssc-summary-card {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .ssc-summary-card > .ssc-ui-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .ssc-summary-card > span:not([hidden]) {
+        padding-left: 12px;
+    }
+
+    .ssc-help-strip {
+        flex-wrap: wrap;
+    }
+
+    .ssc-help-strip > div {
+        min-width: 60%;
+    }
+}
+
+@media (max-width: 767px) {
+    .ssc-calculator--ufgrass {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-intro {
+        margin-bottom: 22px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.9375));
+    }
+
+    .ssc-calculator--ufgrass .ssc-ui-panel {
+        padding: 16px 14px;
+        border-radius: 14px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-section-title {
+        gap: 10px;
+        margin-bottom: 16px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.1875));
+    }
+
+    .ssc-step-number {
+        min-width: 38px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.125));
+    }
+
+    .ssc-category-tiles {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-category-tile {
+        flex-direction: row;
+        justify-content: flex-start;
+        min-height: 0;
+        padding: 10px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+        text-align: left;
+    }
+
+    .ssc-category-tile .ssc-ui-icon,
+    .ssc-markup-tile-body .ssc-ui-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-filter-attr {
+        display: block;
+        margin-bottom: 17px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-filter-attr__label {
+        display: block;
+        margin-bottom: 8px;
+        padding: 0;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-filter-attr__values {
+        gap: 7px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-filter-check {
+        min-width: 83px;
+        min-height: 37px;
+        gap: 7px;
+        padding: 6px 9px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+    }
+
+    .ssc-calculator--ufgrass .ssc-select-product-btn {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-selected-product {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .ssc-selected-product__image {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        align-self: start;
+        width: 72px;
+        height: 54px;
+    }
+
+    .ssc-selected-product__details {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .ssc-selected-product__name {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-selected-product__price {
+        grid-column: 2;
+        grid-row: 2;
+        padding-left: 0;
+        border: 0;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-change-product {
+        grid-column: 1 / -1;
+        justify-self: end;
+        margin: 0;
+        padding: 6px 0;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+    }
+
+    .ssc-calculator--ufgrass .ssc-roll-row {
+        width: 100%;
+        gap: 12px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-roll-row__label {
+        width: 100%;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-dims-fields {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-dims-inputs {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-field-group {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-field-group > label {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-counter__btn {
+        width: 34px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-counter__val {
+        width: 58px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-dims-x {
+        display: none;
+    }
+
+    .ssc-calculator--ufgrass .ssc-dims-eq {
+        width: 100%;
+        justify-content: space-between;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-field-preview {
+        --ssc-ruler-width: 40px;
+        --ssc-ruler-height: 32px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-canvas-wrap {
+        aspect-ratio: 2 / 1;
+    }
+
+    .ssc-field-measure {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.75));
+    }
+
+    .ssc-field-measure span {
+        padding: 3px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-markup-type-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-markup-type-list .ssc-radio-btn {
+        min-height: 0;
+        padding: 10px;
+    }
+
+    .ssc-markup-tile-body {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 9px;
+        text-align: left;
+    }
+
+    .ssc-summary-cards {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 18px 0;
+    }
+
+    .ssc-summary-card {
+        min-height: 68px;
+        padding: 12px 16px;
+    }
+
+    .ssc-estimate-heading,
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-result-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 7px 10px;
+        padding: 13px 14px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-estimate-heading > :nth-child(2),
+    .ssc-estimate-heading > .ssc-estimate-product {
+        display: none;
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-result-product {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-result-label {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-result-sub {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-width: 0;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.75));
+    }
+
+    .ssc-calculator--ufgrass .ssc-checkbox-label {
+        gap: 9px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-result-price {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+        text-align: right;
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-total {
+        padding: 16px 14px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.25));
+    }
+
+    .ssc-calculator--ufgrass .ssc-res-total {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.3125));
+    }
+
+    .ssc-help-strip {
+        gap: 12px;
+        margin-top: 24px;
+        padding: 16px 14px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+
+    .ssc-help-strip > div {
+        min-width: 0;
+        flex-basis: calc(100% - 50px);
+    }
+
+    .ssc-help-strip p {
+        margin-top: 3px;
+    }
+
+    .ssc-help-phone {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .ssc-ufgrass-popup .mfp-container {
+        padding: 10px;
+    }
+
+    .ssc-ufgrass-popup .mfp-content {
+        margin: 0 auto;
+        border-radius: 17px;
+    }
+
+    .ssc-ufgrass-popup .ssc-product-dialog {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 20px);
+    }
+
+    .ssc-product-dialog__header,
+    .ssc-product-dialog__footer {
+        flex: 0 0 auto;
+    }
+
+    .ssc-product-dialog__list {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .ssc-product-dialog__header {
+        padding: 18px 16px 14px;
+    }
+
+    .ssc-product-dialog__header h2 {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 1.375));
+    }
+
+    .ssc-product-dialog__header p {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+    }
+
+    .ssc-ufgrass-popup .ssc-products-list {
+        min-height: 0;
+        max-height: none;
+        margin: 0 6px;
+        padding-right: 4px;
+    }
+
+    .ssc-ufgrass-popup .ssc-product-card {
+        gap: 9px;
+        padding: 9px 7px;
+    }
+
+    .ssc-ufgrass-popup .ssc-product-card input[type="radio"] {
+        width: 17px;
+        height: 17px;
+    }
+
+    .ssc-ufgrass-popup .ssc-prod-img {
+        width: 47px;
+        height: 47px;
+    }
+
+    .ssc-ufgrass-popup .ssc-prod-info {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .ssc-ufgrass-popup .ssc-prod-name {
+        overflow-wrap: anywhere;
+    }
+
+    .ssc-ufgrass-popup .ssc-prod-name,
+    .ssc-ufgrass-popup .ssc-prod-price,
+    .ssc-ufgrass-popup .woocommerce-Price-amount {
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+    }
+
+    .ssc-product-dialog__footer {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 13px 16px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.8125));
+    }
+
+    .ssc-ufgrass-popup .ssc-product-confirm {
+        flex: 1 1 145px;
+        min-width: 0;
+        padding: 10px 14px;
+        font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
+    }
+}

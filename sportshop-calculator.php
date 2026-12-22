@@ -131,11 +131,16 @@ function ssc_save_calculator( $data ) {
 		'width_attr'      => sanitize_key( $data['width_attr'] ?? '' ),
 		'length_attr'     => sanitize_key( $data['length_attr'] ?? '' ),
 		'filter_attrs'    => array_map( 'sanitize_key', (array) ( $data['filter_attrs'] ?? array() ) ),
+		'product_display_attrs' => array_values( array_unique( array_filter( array_map( 'sanitize_key', ssc_get_product_display_attrs( $data ) ) ) ) ),
 		'canvas_image'    => esc_url_raw( $data['canvas_image'] ?? '' ),
 		'glue_price'              => absint( $data['glue_price'] ?? 4000 ),
 		'glue_volume'             => max( 1, absint( $data['glue_volume'] ?? 10 ) ),
 		'tape_price'              => absint( $data['tape_price'] ?? 65 ),
 		'tape_volume'             => max( 1, absint( $data['tape_volume'] ?? 50 ) ),
+		'tape_product_url'        => ssc_sanitize_material_product_url( $data['tape_product_url'] ?? '' ),
+		'tape_product_text'       => sanitize_text_field( $data['tape_product_text'] ?? '' ),
+		'glue_product_url'        => ssc_sanitize_material_product_url( $data['glue_product_url'] ?? '' ),
+		'glue_product_text'       => sanitize_text_field( $data['glue_product_text'] ?? '' ),
 		'scenic_base_tape_price'  => absint( $data['scenic_base_tape_price'] ?? 500 ),
 		'scenic_base_tape_volume' => max( 1, absint( $data['scenic_base_tape_volume'] ?? 50 ) ),
 		'scenic_seam_cord_price'  => absint( $data['scenic_seam_cord_price'] ?? 500 ),
@@ -160,6 +165,29 @@ function ssc_save_calculator( $data ) {
 
 	update_option( SSC_OPTION_KEY, $calculators );
 	return $id;
+}
+
+/** Attribute columns for the UFgrass product selector. */
+function ssc_get_product_display_attrs( $calc ) {
+	return (array) ( $calc['product_display_attrs'] ?? array( 'vysota-vorsa', 'tolshhina-volokna', 'kolichestvo-stezhkov' ) );
+}
+
+/**
+ * Accept site-relative product paths or absolute HTTP(S) URLs.
+ */
+function ssc_sanitize_material_product_url( $url ) {
+	$url = is_string( $url ) ? trim( $url ) : '';
+	if ( '' === $url || false !== strpos( $url, '\\' ) ) {
+		return '';
+	}
+	if ( '/' === $url[0] ) {
+		if ( 0 === strpos( $url, '//' ) ) {
+			return '';
+		}
+	} elseif ( ! preg_match( '~^https?://~i', $url ) || ! wp_parse_url( $url, PHP_URL_HOST ) ) {
+		return '';
+	}
+	return esc_url_raw( $url, array( 'http', 'https' ) );
 }
 
 /**

@@ -23,6 +23,7 @@
         this.ctx        = this.$canvas.length ? this.$canvas[0].getContext('2d') : null;
         this.bgImage    = null;
         this._lastCalc  = null;
+        this.isUfgrass = $wrap.hasClass('ssc-calculator--ufgrass');
 
         this.init();
     }
@@ -38,6 +39,7 @@
             this.categoryFilterAttrs = [];
 
             this.bindEvents();
+            if (this.isUfgrass) this.initUfgrass();
 
             // Простой расчёт без рулонов — шаг размеров активен сразу
             if (this.config.calcType === 'simple' && !this.config.simpleRollsEnabled) {
@@ -60,6 +62,12 @@
                     } else {
                         console.warn('[SSC] selectedSubcategory пуст — загрузка атрибутов не запущена. Проверьте настройки калькулятора (category_slug или subcategory_slugs).');
                     }
+                }
+                if (this.isUfgrass && $subSelect.length) {
+                    var $initial = $subSelect.find('option').filter(function () {
+                        return /futbol/.test(this.value) && !/mini/.test(this.value);
+                    }).first();
+                    $subSelect.val($initial.length ? $initial.val() : $subSelect.find('option').eq(1).val()).trigger('change');
                 }
             }
 
@@ -86,6 +94,13 @@
             // Выбор подкатегории (категория)
             this.$wrap.on('change', '.ssc-subcategory-select', function () {
                 var subcatSlug = $(this).val();
+                if (self.isUfgrass) {
+                    self.$wrap.find('.ssc-category-tile').each(function () {
+                        var active = $(this).attr('data-category') === subcatSlug;
+                        $(this).toggleClass('is-active', active).attr('aria-pressed', active ? 'true' : 'false');
+                    });
+                    self.clearUfgrassSelection();
+                }
                 if (subcatSlug) {
                     self.selectedSubcategory = subcatSlug;
                     self.loadCategoryAttrs();
@@ -126,6 +141,10 @@
 
             // Кнопка выбора покрытия — открывает Magnific Popup
             this.$wrap.on('click', '.ssc-select-product-btn', function () {
+                if (self.isUfgrass) {
+                    self.openUfgrassProductDialog();
+                    return;
+                }
                 var $popup = self.$wrap.find('#ssc-products-' + self.calcId);
                 if (!$popup.children().length || $popup.find('.ssc-products-loading').length) return;
                 $popup.css('display', 'block');
@@ -149,6 +168,16 @@
             $(document).on('click', '.ssc-product-card', function (e) {
                 e.preventDefault();
                 var $radio = $(this).find('input[name="ssc_product_' + self.calcId + '"]');
+                if (!$radio.length) return;
+                if (self.isUfgrass) {
+                    $radio.prop('checked', true);
+                    $(this).siblings('.ssc-product-card').removeClass('ssc-product-card--active');
+                    $(this).addClass('ssc-product-card--active');
+                    self.pendingProduct = JSON.parse($radio.attr('data-product') || 'null');
+                    if (self.pendingProduct) self.pendingProduct.image = $(this).find('.ssc-prod-img').attr('src') || '';
+                    self.$productDialog.find('.ssc-product-confirm').prop('disabled', !self.pendingProduct);
+                    return;
+                }
                 if ($radio.length && !$radio.prop('checked')) {
                     $radio.prop('checked', true);
                 }
@@ -181,12 +210,20 @@
             });
 
             // Размеры площадки — поля ввода
-            this.$wrap.on('input change', '.ssc-area-length', function () {
-                self.areaLen = parseFloat($(this).val()) || 0;
-                self.calculate();
-            });
-            this.$wrap.on('input change', '.ssc-area-width', function () {
-                self.areaWid = parseFloat($(this).val()) || 0;
+            this.$wrap.on('input change', '.ssc-area-length, .ssc-area-width', function () {
+                var $input = $(this);
+                if (self.isUfgrass) {
+                    // Убираем только ведущие нули: 020 → 20, но 0.5 остаётся 0.5.
+                    var value = $input.val();
+                    var normalized = value.replace(/^0+(?=\d)/, '');
+                    if (normalized !== value) $input.val(normalized);
+                }
+                var dimension = parseFloat($input.val()) || 0;
+                if ($input.hasClass('ssc-area-length')) {
+                    self.areaLen = dimension;
+                } else {
+                    self.areaWid = dimension;
+                }
                 self.calculate();
             });
 
@@ -228,6 +265,10 @@
             // Чекбоксы доп. материалов
             this.$wrap.on('change', '.ssc-glue-check, .ssc-tape-check, .ssc-sand-check, .ssc-rubber-check', function () {
                 var $cb = $(this);
+                if (!self._lastCalc) {
+                    if (self.isUfgrass) self.updateUfgrassProductLinks();
+                    return;
+                }
                 if (self.config.calcType === 'linoleum') {
                     self._syncCheckboxRowsLinoleum(self._lastCalc);
                     self._updateTotalsLinoleum(self._lastCalc);
@@ -384,6 +425,7 @@
                     }
                     // Заголовок фильтров всегда виден
                     self.$wrap.find('#ssc-filter-title-' + self.calcId).show();
+                    if (self.isUfgrass) self.styleUfgrassFilters();
                     
                     // Отладка кеша
                     if (res.data.source === 'cache') {
@@ -433,6 +475,7 @@
                 nonce:   g.nonce,
                 calc_id: this.calcId,
                 subcategory_slug: this.selectedSubcategory || '',
+                layout: this.isUfgrass ? 'ufgrass' : '',
                 filters: filters
             }, function (res) {
                 // Снимаем блокировку с групп атрибутов
@@ -446,6 +489,11 @@
                     // Обновляем счётчик товаров на кнопке
                     var count = $list.find('.ssc-product-card').length;
                     self.$wrap.find('#ssc-product-count-' + self.calcId).text(count);
+                    if (self.isUfgrass) {
+                        self.$wrap.find('.ssc-product-count-label').text(self.russianCount(count, ['вариант', 'варианта', 'вариантов']));
+                        $btn.prop('disabled', count === 0);
+                        if (self.product && !$list.find('input[value="' + self.product.id + '"]').length) self.clearUfgrassSelection();
+                    }
                     
                     // Отладка кеша
                     if (res.data.source === 'cache') {
@@ -560,6 +608,13 @@
             this.$wrap.find('.ssc-step--roll').addClass('ssc-step--active');
             this.$wrap.find('.ssc-step--dims').addClass('ssc-step--active');
             this.$wrap.find('.ssc-form-product-name').val(product.name || '');
+            if (this.isUfgrass) {
+                var $summary = this.$wrap.find('.ssc-selected-product');
+                $summary.prop('hidden', false);
+                $summary.find('.ssc-selected-product__name').text(product.name);
+                $summary.find('.ssc-selected-product__price').text(this._fmt(product.price) + ' ₽/м²');
+                $summary.find('.ssc-selected-product__image').attr('src', product.image || '').prop('hidden', !product.image);
+            }
 
             // Закрываем popup с товарами с небольшой задержкой
             var self2 = this;
@@ -583,6 +638,10 @@
 
             var needRoll = !(this.config.calcType === 'simple' && !this.config.simpleRollsEnabled);
             if (!L || !W || (needRoll && (!rW || !rL))) {
+                if (this.isUfgrass) {
+                    this._lastCalc = null;
+                    this.updateUfgrassResults(null);
+                }
                 this.drawCanvas();
                 return;
             }
@@ -1449,6 +1508,7 @@
            Показать/скрыть ssc-result-val в строках с чекбоксами
            ------------------------------------------------------------------- */
         syncCheckboxRows: function (res) {
+            if (!res) return;
             var hasMarkup = res && res.markupType && res.markupType !== 'none' && res.markupCount > 0;
 
             // Клей: строка-чекбокс всегда видна, значения только если ✓
@@ -1497,7 +1557,8 @@
             if (this.$wrap.find('.ssc-sand-check').is(':checked'))   total += res.sandCost;
             if (this.$wrap.find('.ssc-rubber-check').is(':checked')) total += res.rubberCost;
 
-            this.$wrap.find('.ssc-res-total').text(this._fmt(total) + ' руб.');
+            var formattedTotal = this._fmt(total);
+            this.$wrap.find('.ssc-res-total').text(this.isUfgrass ? '~ ' + formattedTotal + ' ₽' : formattedTotal + ' руб.');
 
             // Скрытые поля формы
             this.$wrap.find('.ssc-form-area').val(Math.round(res.area) + ' м²');
@@ -1505,7 +1566,142 @@
             this.$wrap.find('.ssc-form-seams').val(res.totalSeamLen.toFixed(1) + ' м.п.');
             this.$wrap.find('.ssc-form-glue').val(res.glueCount + ' банок (' + res.glueKgDisplay + ' кг)');
             this.$wrap.find('.ssc-form-tape').val(res.tapeMDisplay + ' м.п.');
-            this.$wrap.find('.ssc-form-total').val(this._fmt(total));
+            this.$wrap.find('.ssc-form-total').val(formattedTotal);
+            if (this.isUfgrass) this.updateUfgrassResults(res);
+        },
+
+        /* Presentation for the full-page grass template; formulas stay above. */
+        russianCount: function (number, words) {
+            var n = Math.abs(number) % 100;
+            return words[n > 10 && n < 20 ? 2 : n % 10 === 1 ? 0 : n % 10 > 1 && n % 10 < 5 ? 1 : 2];
+        },
+
+        initUfgrass: function () {
+            var self = this;
+            this.$productDialog = this.$wrap.find('.ssc-product-dialog');
+            this.$wrap.on('click', '.ssc-category-tile', function () {
+                self.$wrap.find('.ssc-subcategory-select').val($(this).attr('data-category')).trigger('change');
+            });
+            this.$wrap.on('click', '.ssc-change-product', function () { self.openUfgrassProductDialog(); });
+            this.$productDialog.on('click', '.ssc-product-confirm', function () {
+                if (!self.pendingProduct) return;
+                var product = self.pendingProduct;
+                $.magnificPopup.close();
+                self.onProductSelected(product);
+            });
+        },
+
+        openUfgrassProductDialog: function () {
+            var self = this;
+            var $list = this.$wrap.find('#ssc-products-' + this.calcId);
+            if (!$list.find('.ssc-product-card').length || this.$wrap.find('.ssc-btn--loading').length) return;
+            var $dialog = this.$productDialog;
+            var $home = $list.parent();
+            this.pendingProduct = this.product;
+            $list.find('.ssc-product-card').each(function () {
+                var active = !!self.product && String($(this).find('input').val()) === String(self.product.id);
+                $(this).toggleClass('ssc-product-card--active', active).find('input').prop('checked', active);
+            });
+            var count = $list.find('.ssc-product-card').length;
+            var category = this.$wrap.find('.ssc-category-tile.is-active').text().trim();
+            $dialog.find('.ssc-product-dialog__subtitle').text(category + ' · ' + count + ' ' + this.russianCount(count, ['вариант', 'варианта', 'вариантов']));
+            $dialog.find('.ssc-product-dialog__count').text('Найдено ' + count + ' ' + this.russianCount(count, ['покрытие', 'покрытия', 'покрытий']));
+            $dialog.find('.ssc-product-confirm').prop('disabled', !this.pendingProduct);
+            $dialog.find('.ssc-product-dialog__list').append($list.show());
+            $dialog.show();
+            var updateVisibleCount = function () {
+                var bounds = $list[0].getBoundingClientRect();
+                var visible = $list.find('.ssc-product-card').filter(function () {
+                    var row = this.getBoundingClientRect();
+                    return row.bottom > bounds.top && row.top < bounds.bottom;
+                }).length;
+                $dialog.find('.ssc-product-dialog__count').text('Показано ' + visible + ' из ' + count);
+            };
+            $list.on('scroll.sscUfgrass', updateVisibleCount);
+            $.magnificPopup.open({
+                items: { src: $dialog }, type: 'inline', mainClass: 'ssc-ufgrass-popup',
+                closeBtnInside: true, closeOnBgClick: true, focus: '.ssc-product-card input',
+                callbacks: {
+                    open: updateVisibleCount,
+                    close: function () {
+                        $list.off('scroll.sscUfgrass');
+                        $home.append($list.hide());
+                        $dialog.hide();
+                        self.pendingProduct = null;
+                    }
+                }
+            });
+        },
+
+        styleUfgrassFilters: function () {
+            this.$wrap.find('.ssc-filter-attr').each(function () {
+                var $group = $(this);
+                var attr = $group.attr('data-attr');
+                var suffix = attr === 'tolshhina-volokna' ? /\s*Dtex\s*$/i : attr === 'kolichestvo-stezhkov' ? /\s*(?:кв\.?\s*м\.?|шт\/?м[²2]?)\s*$/i : null;
+                if (suffix) $group.find('.ssc-filter-check').each(function () {
+                    $(this).contents().filter(function () { return this.nodeType === 3; }).each(function () { this.nodeValue = this.nodeValue.replace(suffix, ''); });
+                });
+                if (attr === 'tolshhina-volokna') $group.find('.ssc-filter-attr__label').text('Толщина волокна (Dtex):');
+                if (attr === 'kolichestvo-stezhkov') $group.find('.ssc-filter-attr__label').text('Количество стежков, шт/м²:');
+            });
+        },
+
+        clearUfgrassSelection: function () {
+            this.product = null;
+            this.pendingProduct = null;
+            this._lastCalc = null;
+            this.rollWidth = this.rollLength = 0;
+            this.$wrap.find('.ssc-selected-product').prop('hidden', true);
+            this.$wrap.find('.ssc-step--active').removeClass('ssc-step--active');
+            this.$wrap.find('#ssc-width-' + this.calcId).html('<span class="ssc-placeholder">Сначала выберите покрытие</span>');
+            this.$wrap.find('#ssc-length-' + this.calcId).html('<span class="ssc-length-val">—</span>');
+            this.$wrap.find('.ssc-form-product-name,.ssc-form-area,.ssc-form-rolls,.ssc-form-seams,.ssc-form-glue,.ssc-form-tape,.ssc-form-total').val('');
+            this.updateUfgrassResults(null);
+            this.drawCanvas();
+        },
+
+        updateUfgrassProductLinks: function () {
+            var $estimate = this.$wrap.find('.ssc-estimate');
+            var hasSelection = false;
+            ['tape', 'glue'].forEach(function (material) {
+                var $row = $estimate.find('.ssc-res-' + material + '-base');
+                var checked = $row.find('.ssc-' + material + '-check').is(':checked');
+                $row.find('.ssc-result-product').prop('hidden', !checked);
+                hasSelection = hasSelection || checked;
+            });
+            $estimate.toggleClass('ssc-estimate--has-products', hasSelection);
+            $estimate.find('.ssc-estimate-product').prop('hidden', !hasSelection);
+        },
+
+        updateUfgrassResults: function (res) {
+            var self = this;
+            var $results = this.$wrap.find('.ssc-ufgrass-results');
+            this.updateUfgrassProductLinks();
+            if (!res) {
+                $results.find('.ssc-res-rolls').text('— шт');
+                $results.find('.ssc-summary-seams').text('— м.п.');
+                $results.find('.ssc-res-area').text('— м²');
+                $results.find('.ssc-result-price,.ssc-res-total').text('— ₽');
+                $results.find('.ssc-res-row-leftover,.ssc-res-row-markup-area,.ssc-res-tape-markup,.ssc-res-glue-markup,.ssc-glue-sub-label,.ssc-tape-sub-label').hide();
+                $results.find('.ssc-res-tape-base-val,.ssc-res-glue-base-val').text('—');
+                $results.find('.ssc-res-sand,.ssc-res-rubber').text('— кг').show();
+                return;
+            }
+            $results.find('.ssc-summary-seams').text(res.totalSeamLen.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + ' м.п.');
+            $results.find('.ssc-summary-card').eq(1).attr('title', $results.find('.ssc-res-seams').text());
+            $results.find('.ssc-res-leftover').text(res.leftoverArea.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' м²');
+            ['tape', 'glue'].forEach(function (material) {
+                var checked = self.$wrap.find('.ssc-' + material + '-check').is(':checked');
+                $results.find('.ssc-' + material + '-sub-label').css('display', checked ? 'inline' : 'none');
+                $results.find('.ssc-res-' + material + '-base-cost').text(checked ? self._fmt(res[material + 'Cost']) + ' ₽' : '— ₽');
+                if (!checked) $results.find('.ssc-res-' + material + '-base-val').text('—');
+            });
+            ['sand', 'rubber'].forEach(function (material) {
+                var checked = self.$wrap.find('.ssc-' + material + '-check').is(':checked');
+                $results.find('.ssc-res-' + material).text(checked ? res[material + 'Kg'] + ' кг' : '— кг').show();
+                $results.find('.ssc-res-' + material + '-cost').text(checked ? self._fmt(res[material + 'Cost']) + ' ₽' : '— ₽').show();
+            });
+            $results.find('.ssc-result-price,.ssc-res-total').each(function () { $(this).text($(this).text().replace(/руб\./g, '₽')); });
         },
 
         _fmt: function (n) {
@@ -1523,6 +1719,11 @@
             var ctx    = this.ctx;
 
             ctx.clearRect(0, 0, CW, CH);
+
+            if (this.isUfgrass) {
+                this.$wrap.find('.ssc-measure-length').text(this.areaLen ? this.areaLen + ' м' : '— м');
+                this.$wrap.find('.ssc-measure-width').text(this.areaWid ? this.areaWid + ' м' : '— м');
+            }
 
             var L  = this.areaLen;
             var Aw = this.areaWid;
@@ -1588,6 +1789,7 @@
             ctx.strokeRect(0, 0, CW, CH);
 
             // Подписи
+            if (this.isUfgrass) return; // The full-page layout has external dimension lines.
             ctx.fillStyle   = '#fff';
             ctx.font        = 'bold 13px sans-serif';
             ctx.shadowColor = 'rgba(0,0,0,0.6)';

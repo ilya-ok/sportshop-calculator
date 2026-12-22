@@ -111,6 +111,41 @@
     margin: 0;
 }
 
+#ssc-product-display-attrs {
+    display: block;
+}
+
+#ssc-product-display-attrs .ssc-attr-check {
+    display: inline-flex;
+    margin: 0 8px 8px 0;
+    padding-left: 5px;
+    vertical-align: middle;
+}
+
+#ssc-product-display-attrs .ssc-attr-check label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#ssc-product-display-attrs .ssc-attr-drag {
+    color: #646970;
+    cursor: grab;
+}
+
+#ssc-product-display-attrs .ssc-attr-drag:active {
+    cursor: grabbing;
+}
+
+#ssc-product-display-attrs .ssc-attr-sort-placeholder {
+    display: inline-block;
+    margin: 0 8px 8px 0;
+    border: 1px dashed #2271b1;
+    border-radius: 3px;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
 /* Textarea подкатегорий */
 #ssc-subcategory-slugs {
     font-family: monospace;

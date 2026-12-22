@@ -8,6 +8,32 @@
     var $panel = $('#ssc-edit-panel');
     var $panelTitle = $('#ssc-panel-title');
     var currentAttrs = []; // атрибуты текущей категории
+    var $displayAttrs = $('#ssc-product-display-attrs');
+    var $displayAttrItems = $displayAttrs.children('.ssc-attr-check');
+
+    $displayAttrs.sortable({
+        items: '.ssc-attr-check',
+        handle: '.ssc-attr-drag',
+        placeholder: 'ssc-attr-sort-placeholder',
+        forcePlaceholderSize: true,
+        tolerance: 'pointer'
+    });
+
+    function setDisplayAttrs(selected) {
+        $displayAttrItems.each(function () {
+            var $item = $(this);
+            $item.find('input').prop('checked', false);
+            $displayAttrs.append($item);
+        });
+        // Первыми идут выбранные атрибуты в сохранённом порядке.
+        selected.slice().reverse().forEach(function (slug) {
+            var $item = $displayAttrItems.filter(function () {
+                return $(this).find('input').val() === slug;
+            });
+            $item.find('input').prop('checked', true);
+            $displayAttrs.prepend($item);
+        });
+    }
 
     // --------------------------------------------------------------------------
     // Открыть/закрыть панель
@@ -31,11 +57,13 @@
         $('#ssc-width-attr').html('<option value="">' + cfg.strings.loading + '</option>');
         $('#ssc-length-attr').html('<option value="">' + cfg.strings.loading + '</option>');
         $('#ssc-filter-attrs-wrap').html('<p class="description">Сначала выберите категорию</p>');
+        setDisplayAttrs($displayAttrs.data('default-order') || []);
         $('#ssc-canvas-image').val('');
         $('#ssc-canvas-preview').empty();
         $('.ssc-canvas-images-wrap').html('<p class="description" id="ssc-canvas-images-placeholder">Заполните подкатегории — здесь появятся поля для изображений</p>');
         $('#ssc-glue-price').val(4000);
         $('#ssc-tape-price').val(65);
+        $('#ssc-tape-product-url, #ssc-tape-product-text, #ssc-glue-product-url, #ssc-glue-product-text').val('');
         $('#ssc-sand-enabled').prop('checked', false);
         $('#ssc-sand-price').val(3950);
         $('#ssc-rubber-enabled').prop('checked', false);
@@ -231,6 +259,7 @@
                 return;
             }
             var c = res.data;
+            setDisplayAttrs(c.product_display_attrs || []);
             $('#ssc-calc-id').val(c.id);
             $('#ssc-calc-type').val(c.calculator_type || 'grass').trigger('change');
             $('#ssc-name').val(c.name);
@@ -239,6 +268,10 @@
             $('#ssc-glue-price').val(c.glue_price || 4000);
             $('#ssc-glue-volume').val(c.glue_volume || 10);
             $('#ssc-tape-price').val(c.tape_price || 55);
+            $('#ssc-tape-product-url').val(c.tape_product_url || '');
+            $('#ssc-tape-product-text').val(c.tape_product_text || '');
+            $('#ssc-glue-product-url').val(c.glue_product_url || '');
+            $('#ssc-glue-product-text').val(c.glue_product_text || '');
             $('#ssc-tape-volume').val(c.tape_volume || 50);
             $('#ssc-scenic-base-tape-price').val(c.scenic_base_tape_price || 500);
             $('#ssc-scenic-base-tape-volume').val(c.scenic_base_tape_volume || 50);
@@ -345,10 +378,15 @@
             width_attr: $('#ssc-width-attr').val(),
             length_attr: $('#ssc-length-attr').val(),
             filter_attrs: filterAttrs,
+            product_display_attrs: $('#ssc-product-display-attrs input:checked').map(function () { return this.value; }).get(),
             canvas_image: $('#ssc-canvas-image').val(),
             glue_price: $('#ssc-glue-price').val(),
             glue_volume: $('#ssc-glue-volume').val(),
             tape_price: $('#ssc-tape-price').val(),
+            tape_product_url: $('#ssc-tape-product-url').val(),
+            tape_product_text: $('#ssc-tape-product-text').val(),
+            glue_product_url: $('#ssc-glue-product-url').val(),
+            glue_product_text: $('#ssc-glue-product-text').val(),
             tape_volume: $('#ssc-tape-volume').val(),
             scenic_base_tape_price: $('#ssc-scenic-base-tape-price').val(),
             scenic_base_tape_volume: $('#ssc-scenic-base-tape-volume').val(),

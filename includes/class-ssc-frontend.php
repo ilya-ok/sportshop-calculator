@@ -26,6 +26,7 @@ class SSC_Frontend {
 		add_action( 'init', array( $this, 'register_shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'wp', array( $this, 'register_calculator_hooks' ) );
+		add_filter( 'body_class', array( $this, 'calculator_page_classes' ) );
 
 		// AJAX
 		add_action( 'wp_ajax_ssc_load_products', array( $this, 'ajax_load_products' ) );
@@ -99,21 +100,30 @@ class SSC_Frontend {
 		wp_enqueue_script( 'pdfmake', $pdfmake_src, array(), '0.2.10', true );
 		wp_enqueue_script( 'pdfmake-vfs', $vfs_src, array( 'pdfmake' ), '0.2.10', true );
 
-		// Magnific Popup — пробуем из темы, если нет — CDN
-		$theme_mfp = get_template_directory_uri() . '/assets/js/jquery.magnific-popup.min.js';
-		if ( @file_get_contents( get_template_directory() . '/assets/js/jquery.magnific-popup.min.js' ) ) {
-			wp_enqueue_script( 'magnific-popup', $theme_mfp, array( 'jquery' ), null, true );
-		} else {
-			wp_enqueue_script( 'magnific-popup', 'https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js', array( 'jquery' ), '1.1.0', true );
+		// Use the local popup supplied by Sportshop before falling back to the CDN.
+		$mfp_js  = 'https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js';
+		$mfp_css = 'https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css';
+		foreach ( array( '/assets/js/jquery.magnific-popup.min.js', '/libs/magnific-popup/dist/jquery.magnific-popup.min.js' ) as $relative_path ) {
+			if ( file_exists( get_template_directory() . $relative_path ) ) {
+				$mfp_js = get_template_directory_uri() . $relative_path;
+				break;
+			}
 		}
-		wp_enqueue_style( 'magnific-popup', 'https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css', array(), '1.1.0' );
+		if ( file_exists( get_template_directory() . '/libs/magnific-popup/dist/magnific-popup.css' ) ) {
+			$mfp_css = get_template_directory_uri() . '/libs/magnific-popup/dist/magnific-popup.css';
+		}
+		wp_enqueue_script( 'magnific-popup', $mfp_js, array( 'jquery' ), '1.1.0', true );
+		wp_enqueue_style( 'magnific-popup', $mfp_css, array(), '1.1.0' );
 
 		wp_enqueue_style( 'ssc-calculator', SSC_PLUGIN_URL . 'assets/css/calculator.css', array(), SSC_VERSION );
+		if ( $this->is_grass_calculator_page() || $this->use_ufgrass_product_layout() ) {
+			wp_enqueue_style( 'ssc-calculator-ufgrass', SSC_PLUGIN_URL . 'assets/css/calculator-ufgrass.css', array( 'ssc-calculator' ), filemtime( SSC_PLUGIN_DIR . 'assets/css/calculator-ufgrass.css' ) );
+		}
 		wp_enqueue_script(
 			'ssc-calculator',
 			SSC_PLUGIN_URL . 'assets/js/calculator.js',
-			array( 'jquery', 'pdfmake-vfs' ),
-			SSC_VERSION,
+			array( 'jquery', 'pdfmake-vfs', 'magnific-popup' ),
+			filemtime( SSC_PLUGIN_DIR . 'assets/js/calculator.js' ),
 			true
 		);
 
@@ -162,6 +172,43 @@ class SSC_Frontend {
 		return has_shortcode( $post->post_content, 'ssc_calculator' );
 	}
 
+	private function use_ufgrass_product_layout() {
+		return is_product() && apply_filters( 'ssc_use_ufgrass_product_layout', false );
+	}
+
+	/** Scope the full-page grass presentation. */
+	private function is_grass_calculator_page() {
+		if ( ! is_page() || ! $this->page_has_calculator_shortcode() ) {
+			return false;
+		}
+		global $post;
+		preg_match_all( '/' . get_shortcode_regex( array( 'ssc_calculator' ) ) . '/s', $post->post_content, $matches, PREG_SET_ORDER );
+		foreach ( $matches as $match ) {
+			if ( '[' === $match[1] && ']' === $match[6] ) {
+				continue;
+			}
+			$atts = shortcode_parse_atts( $match[3] );
+			if ( ! is_array( $atts ) || 'ufgrass' !== ( $atts['layout'] ?? 'legacy' ) ) {
+				continue;
+			}
+			$calc = ! empty( $atts['id'] ) ? ssc_get_calculator( sanitize_key( $atts['id'] ) ) : null;
+			if ( ! $calc && ! empty( $atts['category'] ) ) {
+				$calc = ssc_get_calculator_by_category( sanitize_title( $atts['category'] ) );
+			}
+			if ( $calc && 'grass' === ( $calc['calculator_type'] ?? 'grass' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public function calculator_page_classes( $classes ) {
+		if ( $this->is_grass_calculator_page() ) {
+			$classes[] = 'ssc-grass-calculator-page';
+		}
+		return $classes;
+	}
+
 	/**
 	 * Шорткод [ssc_calculator id="calc_xxx"].
 	 */
@@ -170,6 +217,7 @@ class SSC_Frontend {
 			array(
 				'id'       => '',
 				'category' => '',
+				'layout'   => 'legacy',
 			),
 			$atts,
 			'ssc_calculator'
@@ -194,7 +242,7 @@ class SSC_Frontend {
 		}
 
 		ob_start();
-		$this->render_category_calculator( $calc );
+		$this->render_category_calculator( $calc, sanitize_key( $atts['layout'] ) );
 		return ob_get_clean();
 	}
 
@@ -205,7 +253,11 @@ class SSC_Frontend {
 	 *
 	 * @param array $calc
 	 */
-	private function render_category_calculator( $calc ) {
+	private function render_category_calculator( $calc, $layout = 'legacy' ) {
+		if ( 'ufgrass' === $layout && 'grass' === ( $calc['calculator_type'] ?? 'grass' ) && $this->is_grass_calculator_page() ) {
+			include SSC_PLUGIN_DIR . 'templates/grass-calculator.php';
+			return;
+		}
 		$calc_id     = esc_attr( $calc['id'] );
 		$calc_json   = wp_json_encode( $this->get_calc_js_config( $calc, null ) );
 
@@ -472,6 +524,11 @@ class SSC_Frontend {
 	public function render_product_calculator( $calc, $product_id ) {
 		$product = wc_get_product( $product_id );
 		if ( ! $product ) {
+			return;
+		}
+
+		if ( 'grass' === ( $calc['calculator_type'] ?? 'grass' ) && $this->use_ufgrass_product_layout() ) {
+			include SSC_PLUGIN_DIR . 'templates/grass-calculator.php';
 			return;
 		}
 
@@ -1151,6 +1208,16 @@ class SSC_Frontend {
 		if ( ! $calc ) {
 			wp_send_json_error( 'Calculator not found' );
 		}
+		$is_ufgrass = 'ufgrass' === ( $_POST['layout'] ?? '' ) && 'grass' === ( $calc['calculator_type'] ?? 'grass' );
+		$display_attrs = array();
+		if ( $is_ufgrass ) {
+			foreach ( ssc_get_product_display_attrs( $calc ) as $slug ) {
+				$taxonomy = 'pa_' . $slug;
+				if ( taxonomy_exists( $taxonomy ) ) {
+					$display_attrs[ $taxonomy ] = wc_attribute_label( $taxonomy );
+				}
+			}
+		}
 
 		// Определяем категорию: если передана подкатегория — используем её, иначе — категорию калькулятора
 		$category_slug = ! empty( $subcategory_slug ) ? $subcategory_slug : $calc['category_slug'];
@@ -1192,7 +1259,7 @@ class SSC_Frontend {
 		foreach ( $filters_for_cache as $k => $v ) {
 			sort( $v );
 		}
-		$cache_key = md5( $category_slug . wp_json_encode( $filters_for_cache ) );
+		$cache_key = md5( wp_json_encode( array( $calc_id, $category_slug, $filters_for_cache, $is_ufgrass, $display_attrs, $calc['width_attr'], $calc['length_attr'], $calc['filter_attrs'] ?? array() ) ) );
 
 		// Проверяем кеш
 		$cache = $this->get_cache();
@@ -1220,6 +1287,13 @@ class SSC_Frontend {
 		}
 
 		$html = '';
+		if ( $is_ufgrass ) {
+			$html = '<table class="ssc-product-attributes-table"><thead><tr><th colspan="2" scope="colgroup">Покрытие</th>';
+			foreach ( $display_attrs as $label ) {
+				$html .= '<th class="ssc-prod-name" scope="col">' . esc_html( $label ) . '</th>';
+			}
+			$html .= '<th scope="col">Цена</th></tr></thead><tbody>';
+		}
 		foreach ( $products as $post ) {
 			$product = wc_get_product( $post->ID );
 			if ( ! $product ) {
@@ -1253,6 +1327,16 @@ class SSC_Frontend {
 			);
 
 			$img      = get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: wc_placeholder_img_src();
+			if ( $is_ufgrass ) {
+				$html .= '<tr class="ssc-product-card"><td class="ssc-product-radio"><input type="radio" name="ssc_product_' . esc_attr( $calc['id'] ) . '" value="' . esc_attr( $product->get_id() ) . '" aria-label="' . esc_attr( $product->get_name() ) . '" data-product="' . esc_attr( wp_json_encode( $product_data ) ) . '"></td>';
+				$html .= '<td class="ssc-product-image"><img src="' . esc_url( $img ) . '" alt="" class="ssc-prod-img"></td>';
+				foreach ( $display_attrs as $taxonomy => $label ) {
+					$value = $product->get_attribute( $taxonomy );
+					$html .= '<td class="ssc-prod-name">' . esc_html( $value !== '' ? $value : '—' ) . '</td>';
+				}
+				$html .= '<td class="ssc-prod-price">' . wc_price( $price ) . ' / м²</td></tr>';
+				continue;
+			}
 
 			// Показываем только атрибуты, выбранные как фильтры в настройках калькулятора
 			// Пропускаем высоту ворса, выводим только значения (без названий)
@@ -1282,6 +1366,10 @@ class SSC_Frontend {
 			$html .= '<div class="ssc-prod-attrs">' . $attrs_preview . '</div>';
 			$html .= '<span class="ssc-prod-price">' . wc_price( $price ) . ' / м²</span>';
 			$html .= '</div></label>';
+		}
+
+		if ( $is_ufgrass ) {
+			$html .= '</tbody></table>';
 		}
 
 		// Собираем доступные значения фильтров из отфильтрованных товаров (захардкоженный порядок)
