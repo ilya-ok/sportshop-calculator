@@ -1018,6 +1018,7 @@
 }
 
 .ssc-ufgrass-popup .ssc-product-attributes-table .ssc-prod-name {
+    font-size: 14px;
     white-space: nowrap;
     overflow-wrap: normal;
     word-break: normal;
