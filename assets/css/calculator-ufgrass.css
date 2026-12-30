@@ -596,14 +596,6 @@
 }
 
 .ssc-calculator--ufgrass .ssc-preview-caption,
-.ssc-calculator--ufgrass .ssc-markup-hint {
-    color: var(--ssc-muted);
-}
-
-.ssc-calculator--ufgrass .ssc-markup-hint {
-    margin-top: 20px;
-}
-
 .ssc-calculator--ufgrass .ssc-markup-type-list {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -733,11 +725,39 @@
 }
 
 @media (min-width: 768px) {
-    .ssc-estimate--has-products .ssc-estimate-heading,
-    .ssc-calculator--ufgrass .ssc-estimate--has-products .ssc-result-row {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .85fr) 125px;
+    .ssc-estimate-scroll {
+        overflow-x: auto;
     }
 
+    .ssc-calculator--ufgrass .ssc-estimate-grid {
+        --estimate-inset: clamp(10px, 1.5vw, 24px);
+        display: grid;
+        width: max-content;
+        min-width: 100%;
+        box-sizing: border-box;
+        padding-inline: var(--estimate-inset);
+        grid-template-columns: repeat(3, max-content);
+        justify-content: space-between;
+        column-gap: 20px;
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate--has-products .ssc-estimate-grid {
+        grid-template-columns: repeat(4, max-content);
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-estimate-heading,
+    .ssc-calculator--ufgrass .ssc-estimate .ssc-result-row {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        column-gap: normal;
+        width: auto;
+        margin-inline: calc(-1 * var(--estimate-inset));
+        padding-inline: var(--estimate-inset);
+    }
+
+    .ssc-calculator--ufgrass .ssc-estimate :is(.ssc-estimate-heading, .ssc-result-row) * {
+        white-space: nowrap;
+    }
     .ssc-calculator--ufgrass .ssc-estimate--has-products .ssc-result-price {
         grid-column: 4;
     }
@@ -1506,4 +1526,8 @@
         padding: 10px 14px;
         font-size: max(var(--sportshop-ui-font-min, 12px), calc(var(--sportshop-ui-font-size, 16px) * 0.875));
     }
+}
+.ssc-markup-hint,
+.ssc-markup-hint a {
+    margin-left: 8px;
 }

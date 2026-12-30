@@ -7,9 +7,21 @@
 	</div>
 	<p class="ssc-res-row-leftover ssc-leftover-note" style="display:none">Остаток материала: <span class="ssc-res-leftover"></span></p>
 	<div class="ssc-estimate ssc-results--table">
+		<div class="ssc-estimate-scroll">
+		<div class="ssc-estimate-grid">
 		<div class="ssc-estimate-heading"><span>Материал</span><span>Количество</span><span class="ssc-estimate-product" hidden>Товар</span><span>Стоимость</span></div>
 		<div class="ssc-result-row ssc-result-row--cost"><span class="ssc-result-label">Искусственная трава</span><span class="ssc-result-sub"><span class="ssc-result-val ssc-res-area">— м²</span></span><span class="ssc-result-price ssc-res-grass-cost">— ₽</span></div>
-		<div class="ssc-result-row ssc-result-row--cost ssc-res-row-markup-area" style="display:none"><span class="ssc-result-label">Разметка поля</span><span class="ssc-result-sub"><span class="ssc-result-val ssc-res-markup-area-val">— м²</span></span><span class="ssc-result-price ssc-res-markup-cost">— ₽</span></div>
+		<div class="ssc-result-row ssc-result-row--cost ssc-res-row-markup-area" style="display:none"><span class="ssc-result-label">Разметка поля</span><span class="ssc-result-sub"><span class="ssc-result-val ssc-res-markup-area-val"><span class="ssc-markup-area-number">— м²</span> <span class="ssc-markup-hint">
+			Взят запас 3% на подрез
+			<?php foreach ( array(
+				'football'      => array( 'FIFA', 'Mark-48-scaled.jpg' ),
+				'mini-football' => array( 'FIFA', 'Mark-49-scaled.jpg' ),
+				'tennis'        => array( 'ITF', 'Mark-51-scaled.jpg' ),
+				'hockey'        => array( 'FIN', 'polya_hokkej-s-myachom.jpg' ),
+			) as $sport => $scheme ) : ?>
+				<a class="ssc-result-product" hidden data-sport="<?php echo esc_attr( $sport ); ?>" href="<?php echo esc_url( SSC_PLUGIN_URL . 'assets/images/' . $scheme[1] ); ?>" aria-haspopup="dialog">По Стандарту <?php echo esc_html( $scheme[0] ); ?></a>
+			<?php endforeach; ?>
+		</span></span></span><span class="ssc-result-price ssc-res-markup-cost">— ₽</span></div>
 		<?php foreach ( array( 'tape' => 'Шовная лента', 'glue' => 'Клей' ) as $material => $label ) :
 			$product_url = $calc[ $material . '_product_url' ] ?? '';
 			if ( 0 === strpos( $product_url, '/' ) ) {
@@ -34,6 +46,8 @@
 				<span class="ssc-result-sub"><span class="ssc-result-val ssc-res-<?php echo esc_attr( $material ); ?>">— кг</span></span><span class="ssc-result-price ssc-res-<?php echo esc_attr( $material ); ?>-cost">— ₽</span>
 			</div>
 		<?php endforeach; ?>
+		</div>
+		</div>
 		<div class="ssc-total"><span>Итого:<small>Предварительный расчёт</small></span><span class="ssc-res-total">— ₽</span></div>
 	</div>
 </div>

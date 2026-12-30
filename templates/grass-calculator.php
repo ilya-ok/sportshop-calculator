@@ -157,7 +157,7 @@ $has_markup = ! empty( $calc['markup_enabled'] );
 			<?php foreach ( array( 'none' => 'Без разметки', 'football' => 'Футбол', 'mini-football' => 'Мини-футбол', 'tennis' => 'Теннис', 'hockey' => 'Хоккей' ) as $type => $label ) : ?>
 				<label class="ssc-radio-btn<?php echo 'none' === $type ? ' ssc-radio-btn--active' : ''; ?>"><input type="radio" name="ssc_markup_type_<?php echo $calc_id; ?>" value="<?php echo esc_attr( $type ); ?>" <?php checked( 'none', $type ); ?>><span class="ssc-markup-tile-body"><?php echo $icon( $type ); ?><span><?php echo esc_html( $label ); ?></span></span></label>
 			<?php endforeach; ?>
-		</div><p class="ssc-ui-hint ssc-markup-hint">Разметка учитывается отдельно в итоговом расчёте.</p></div>
+		</div></div>
 	</section>
 	<?php endif; ?>
 

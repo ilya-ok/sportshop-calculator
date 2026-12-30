@@ -1472,7 +1472,12 @@
             // Разметка площадь
             $r.find('.ssc-res-row-markup-area').toggle(hasMarkup);
             if (hasMarkup) {
-                $r.find('.ssc-res-markup-area-val').text(res.markupArea + ' м²');
+                var $area = $r.find('.ssc-res-markup-area-val');
+                $area.find('[data-sport]').each(function () {
+                    this.hidden = this.dataset.sport !== res.markupType;
+                });
+                var $number = $area.find('.ssc-markup-area-number');
+                ($number.length ? $number : $area).text(res.markupArea + ' м²');
                 $r.find('.ssc-res-markup-cost').text(this._fmt(res.markupAreaCost) + ' руб.');
             }
 
@@ -2044,6 +2049,15 @@
     /* =========================================================================
        Инициализация всех калькуляторов на странице
        ========================================================================= */
+    $(document).on('click', '.ssc-markup-hint a[data-sport]', function (event) {
+        event.preventDefault();
+        $.magnificPopup.open({
+            items: { src: this.href },
+            type: 'image',
+            closeOnContentClick: true
+        });
+    });
+
     $(document).ready(function () {
         $('.ssc-calculator').each(function () {
             new SSCInstance($(this));

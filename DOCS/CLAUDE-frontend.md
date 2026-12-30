@@ -211,3 +211,8 @@ if (!$subSelect.length) {
 | `.ssc-calc-card__footer` | область тега, `border-top` |
 | `.ssc-calc-card__tag` | тег-бейдж с иконкой SVG |
 | `.ssc-calc-card--no-image` | модификатор при отсутствии фона — градиент `#1a2535 → #243447` |
+
+## 25.12.2026 — таблица UFgrass и схемы
+С 768 px строки сметы выравниваются через subgrid. В grass-results.php площадь обновляется отдельно от пояснения про запас 3%. Ссылки ssc-result-product открывают через Magnific Popup схемы Mark-48, Mark-49 и Mark-51. Проверять смену спорта, отсутствие разметки и пересчёт.
+
+28.12.2026. Ссылка FIN в grass-results.php использует assets/images/polya_hokkej-s-myachom.jpg. Файл опубликован, соответствие стандарту FIN отдельно не проверялось.
